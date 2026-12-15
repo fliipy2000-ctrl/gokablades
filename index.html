@@ -305,7 +305,7 @@ footer a{justify-content:center}
 <fieldset class="pay"><legend>Preferred method of payment</legend><div class="payopts"><label class="chk"><input type="radio" name="pay" value="Cash"> Cash</label><label class="chk"><input type="radio" name="pay" value="Card"> Card</label></div><p class="paynote"><span aria-hidden="true">ⓘ</span> Payment is due on the day of drop-off.</p><div class="err"></div></fieldset>
 <fieldset class="pickd"><legend>Pickup day</legend><div class="payopts pdopts"><label class="chk"><input type="radio" name="pday" value="Thursday 9am - 2pm"> Thursday 9am – 2pm</label><label class="chk"><input type="radio" name="pday" value="Friday 9am - 2pm"> Friday 9am – 2pm</label></div><div class="err"></div></fieldset>
 <label for="m">Notes (optional)</label><textarea id="m" rows="2"></textarea><div class="err"></div>
-<p></p><button class="btn" type="submit">Send Pickup Request</button></form>
+<input id="bkhp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><p></p><button class="btn" type="submit">Send Pickup Request</button></form>
 <div class="res" id="bkout" hidden aria-live="polite"></div></div></div>
 <div>
 <p style="margin-top:22px"><span class="seal"><b>✓</b>Satisfaction Guarantee</span></p></div>
@@ -340,7 +340,8 @@ footer a{justify-content:center}
 <p>We will not add you to a marketing list or send you promotional emails or texts unless you have clearly asked us to or agreed to it. Service messages about your booking, such as confirming your pickup or invoice, are not marketing. If you ever agree to receive marketing, you can withdraw at any time by telling us, and we will stop.</p>
 
 <h2>5. How your booking and invoice are sent</h2>
-<p>When you press <b>Send Pickup Request</b>, this website prepares an email containing your booking details and invoice and opens it in your own email app, addressed to <a href="mailto:info@gokablades.com">info@gokablades.com</a> with your own email address copied in. The information only reaches us when you send that email. This website does not store your booking details on its own server.</p>
+<p>When you press <b>Send Pickup Request</b>, your booking details are sent securely to our email delivery service, which emails your invoice to the address you gave us and sends a copy to us at <a href="mailto:info@gokablades.com">info@gokablades.com</a>. This website does not keep a database of bookings. Your details are held in the emails we and you receive, and in our email delivery service's sending records for a short period.</p>
+<p>If the automatic service is unavailable, the website instead opens an email in your own email app, addressed to us with you copied in, and the information only reaches us when you press Send in that email.</p>
 <p>Email is not always encrypted end to end. Please do not include sensitive information in the notes field.</p>
 
 <h2>6. Cookies and similar technologies</h2>
@@ -350,7 +351,8 @@ footer a{justify-content:center}
 <ul>
 <li><b>Website and hosting provider:</b> our website is hosted by a third-party provider, which may process technical information such as your IP address when you visit.</li>
 <li><b>Google Fonts:</b> this website loads its fonts from Google. This means your IP address and browser details are sent to Google when a page loads.</li>
-<li><b>Email providers:</b> your booking email passes through your email provider and ours.</li>
+<li><b>Email delivery service (Resend):</b> we use Resend to send your invoice email. It processes your name, email address and booking details on our behalf, only to deliver those emails. It may process information outside the UK under the safeguards described below.</li>
+<li><b>Email providers:</b> your invoice email passes through your own email provider and ours.</li>
 <li><b>Professional advisers and authorities:</b> we may share information with accountants, insurers or legal advisers where needed, and with public authorities where the law requires it.</li>
 </ul>
 <p>We only share what is necessary and we do not allow anyone to use your information for their own marketing. If any of these providers process information outside the UK, we make sure appropriate safeguards are in place, such as the UK's adequacy regulations, the UK International Data Transfer Agreement or the UK Addendum to the EU standard contractual clauses.</p>
@@ -473,10 +475,21 @@ var del=$("same").checked?"Same as pickup address":g("d");
 var txt="INVOICE "+inv+"\nGoka Blades - Professional Knife Sharpening\n07463 744999 | info@gokablades.com\nDate: "+dt+"\n\nBill to: "+g("n")+"\n"+g("e")+" | "+g("p")+"\n\nPickup address: "+g("a")+"\nDelivery address: "+del+"\nPickup day: "+(pd?pd.value:"")+"\n\nKnife sharpening: "+n+" x £"+rate+" = £"+total+(n>=5?"\n(5+ knives rate of £10 each applied)":"")+"\nPickup and delivery: Free\nTOTAL DUE: £"+total+"\n\nPayment: "+(pr?pr.value:"")+" - due on the day of drop-off.\nNotes: "+g("m")+"\n\nThank you for choosing Goka Blades.";
 var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var href="mailto:info@gokablades.com?cc="+encodeURIComponent(g("e"))+"&subject="+encodeURIComponent("Pickup request and invoice "+inv)+"&body="+encodeURIComponent(txt);
-var o=$("bkout");o.hidden=false;
+var o=$("bkout"),btn=document.querySelector('#bk button[type=submit]'),btxt=btn.textContent;
+var showMail=function(){o.hidden=false;
 o.innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your pickup request has been prepared and your invoice <b>'+inv+'</b> (total £'+total+') is included in the email. Please press <b>Send</b> in your email app so it reaches us and '+esc(g("e"))+'.<p style="margin:12px 0 0"><a class="btn" id="invmail" href="'+href.replace(/&/g,"&amp;")+'">Email didn’t open? Tap here</a></p><p style="margin:10px 0 0;color:var(--mute);font-size:.85rem">Prefer to talk? Call 07463 744999.</p>';
 setTimeout(function(){try{$("invmail").click()}catch(x){}},150);
-o.scrollIntoView({block:"nearest"})});
+o.scrollIntoView({block:"nearest"})};
+var payload={name:g("n"),email:g("e"),phone:g("p"),pickup:g("a"),sameAddress:$("same").checked,delivery:g("d"),knives:n,payment:pr.value,pickupDay:pd.value,notes:g("m"),website:($("bkhp")||{}).value||""};
+btn.disabled=true;btn.textContent="Sending\u2026";
+var ctl=window.AbortController?new AbortController():null,tmo=setTimeout(function(){if(ctl)ctl.abort()},15000);
+var fin=function(){clearTimeout(tmo);btn.disabled=false;btn.textContent=btxt};
+fetch("/api/book",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined})
+.then(function(r){return r.json().then(function(j){return{ok:r.ok&&j&&j.ok===true,j:j}})})
+.then(function(x){fin();if(x.ok&&x.j.invoice){o.hidden=false;
+o.innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your pickup request has been received and your invoice <b>'+esc(x.j.invoice)+'</b> (total \u00a3'+esc(x.j.total)+') has been emailed to '+esc(g("e"))+'. A copy has also gone to us. Please check your spam folder if you can\u2019t see it.<p style="margin:10px 0 0;color:var(--mute);font-size:.85rem">Prefer to talk? Call 07463 744999.</p>';
+o.scrollIntoView({block:"nearest"})}else{showMail()}})
+.catch(function(){fin();showMail()});});
 </script>
 <script>
 (function(){
