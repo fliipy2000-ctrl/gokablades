@@ -71,6 +71,27 @@ ${d.notes ? `<p style="margin:10px 0 0;font-size:14px;color:#1a1a1a"><b>Notes:</
   return { number, total, html, text };
 }
 
+const okEmail = (v) =>
+  v.length <= 254 &&
+  /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(v) &&
+  !v.includes("..");
+
+const okPhone = (v) => {
+  if (!/^\+?[\d\s().-]+$/.test(v)) return false;
+  let d = v.replace(/[^\d+]/g, "");
+  if (d.startsWith("+44")) d = "0" + d.slice(3);
+  else if (d.startsWith("0044")) d = "0" + d.slice(4);
+  d = d.replace(/^0(?=0)/, "");
+  return /^0\d{9,10}$/.test(d) && (!d.startsWith("07") || d.length === 11);
+};
+
+const PC = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i;
+const okAddr = (v) => {
+  if (!PC.test(v)) return false;
+  const rest = v.replace(PC, "").replace(/[,.\n]+/g, " ").trim();
+  return rest.length >= 5 && rest.split(/\s+/).length >= 2;
+};
+
 export function validate(body) {
   const d = {
     name: clean(body.name, 100),
@@ -86,10 +107,10 @@ export function validate(body) {
   };
   const err =
     d.name.length < 2 ? "name" :
-    !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email) ? "email" :
-    d.phone.replace(/\D/g, "").length < 10 ? "phone" :
-    d.pickup.length < 6 ? "pickup address" :
-    !d.sameAddress && d.delivery.length < 6 ? "delivery address" :
+    !okEmail(d.email) ? "email" :
+    !okPhone(d.phone) ? "phone" :
+    !okAddr(d.pickup) ? "pickup address" :
+    !d.sameAddress && !okAddr(d.delivery) ? "delivery address" :
     !(d.knives > 0 && d.knives <= 200) ? "number of knives" :
     !PAYMENTS.includes(d.payment) ? "payment method" :
     !PICKUP_DAYS.includes(d.pickupDay) ? "pickup day" : null;
