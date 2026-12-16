@@ -5,6 +5,7 @@
 //   FROM_EMAIL      - verified sender, e.g. "Goka Blades <invoices@gokablades.com>"
 //   OWNER_EMAIL     - where the business copy goes (defaults to info@gokablades.com)
 //   SITE_URL        - public address of the site, e.g. https://gokablades.com (used for the logo)
+//   VAT_NUMBER      - optional; if set, printed on the invoice (e.g. GB123456789)
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -20,10 +21,15 @@ const clean = (v, max) => String(v ?? "").replace(/[\r\u0000-\u001f]+/g, " ").tr
 const PICKUP_DAYS = ["Thursday 9am - 2pm", "Friday 9am - 2pm"];
 const PAYMENTS = ["Cash", "Card"];
 
-export function buildInvoice(d, now = new Date(), site = "") {
+export function buildInvoice(d, now = new Date(), site = "", vatNumber = "") {
   const n = d.knives;
   const rate = n >= 5 ? 10 : 12;
   const total = n * rate;
+  // Prices include VAT at 20%: VAT = total x 20/120, net = total - VAT (in pence, to avoid rounding drift)
+  const vatP = Math.round((total * 100) / 6);
+  const vat = (vatP / 100).toFixed(2);
+  const net = ((total * 100 - vatP) / 100).toFixed(2);
+  const vatNo = clean(vatNumber, 30);
   const pad = (x) => String(x).padStart(2, "0");
   const number =
     "GB-" + String(now.getUTCFullYear()).slice(2) + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + "-" +
@@ -45,7 +51,7 @@ export function buildInvoice(d, now = new Date(), site = "") {
 <tr><td style="padding:28px">
 <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin-bottom:18px"><tr>
 <td style="color:#1a1a1a"><b>Invoice no.</b> ${number}<br><b>Date</b> ${esc(date)}</td>
-<td align="right" style="color:#555">Goka Blades<br>07463 744999<br>info@gokablades.com</td></tr></table>
+<td align="right" style="color:#555">Goka Blades<br>07463 744999<br>info@gokablades.com${vatNo ? `<br>VAT no. ${esc(vatNo)}` : ""}</td></tr></table>
 <p style="margin:0 0 6px;font-size:13px;color:#666;text-transform:uppercase;letter-spacing:1px">Bill to</p>
 <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin-bottom:18px">
 ${row("Name", d.name)}${row("Email", d.email)}${row("Phone", d.phone)}
@@ -54,7 +60,9 @@ ${row("Pickup address", d.pickup)}${row("Delivery address", delivery)}${row("Pic
 <tr style="background:#f3f3f3"><td style="padding:10px;font-weight:bold">Description</td><td style="padding:10px;font-weight:bold" align="right">Amount</td></tr>
 <tr><td style="padding:10px;border-bottom:1px solid #e5e5e5">Knife sharpening: ${n} x &pound;${rate}${n >= 5 ? "<br><span style=\"color:#666;font-size:12px\">5 or more knives: &pound;10 each applied</span>" : ""}</td><td align="right" style="padding:10px;border-bottom:1px solid #e5e5e5">&pound;${total}</td></tr>
 <tr><td style="padding:10px;border-bottom:1px solid #e5e5e5">Pickup and delivery</td><td align="right" style="padding:10px;border-bottom:1px solid #e5e5e5">Free</td></tr>
-<tr><td style="padding:14px 10px;font-size:18px;font-weight:bold">Total due</td><td align="right" style="padding:14px 10px;font-size:22px;font-weight:bold">&pound;${total}</td></tr></table>
+<tr><td style="padding:10px 10px 2px;color:#555">Subtotal (excluding VAT)</td><td align="right" style="padding:10px 10px 2px;color:#555">&pound;${net}</td></tr>
+<tr><td style="padding:2px 10px 8px;color:#555">VAT at 20%</td><td align="right" style="padding:2px 10px 8px;color:#555">&pound;${vat}</td></tr>
+<tr><td style="padding:14px 10px;font-size:18px;font-weight:bold;border-top:2px solid #1a1a1a">Total due (including VAT)</td><td align="right" style="padding:14px 10px;font-size:22px;font-weight:bold;border-top:2px solid #1a1a1a">&pound;${total}</td></tr></table>
 <p style="margin:14px 0 0;font-size:14px;color:#1a1a1a"><b>Payment:</b> ${esc(d.payment)}. Payment is due on the day of drop-off.</p>
 ${d.notes ? `<p style="margin:10px 0 0;font-size:14px;color:#1a1a1a"><b>Notes:</b> ${esc(d.notes).replace(/\n/g, "<br>")}</p>` : ""}
 <p style="margin:22px 0 0;font-size:14px;color:#1a1a1a">Thank you for choosing Goka Blades. If anything here looks wrong, reply to this email or call 07463 744999.</p>
@@ -63,9 +71,9 @@ ${d.notes ? `<p style="margin:10px 0 0;font-size:14px;color:#1a1a1a"><b>Notes:</
 </table></td></tr></table></body></html>`;
 
   const text =
-    `INVOICE ${number}\nGoka Blades - Professional Knife Sharpening\n07463 744999 | info@gokablades.com\nDate: ${date}\n\n` +
+    `INVOICE ${number}\nGoka Blades - Professional Knife Sharpening\n07463 744999 | info@gokablades.com${vatNo ? "\nVAT no. " + vatNo : ""}\nDate: ${date}\n\n` +
     `Bill to: ${d.name}\n${d.email} | ${d.phone}\n\nPickup address: ${d.pickup}\nDelivery address: ${delivery}\nPickup day: ${d.pickupDay}\n\n` +
-    `Knife sharpening: ${n} x £${rate} = £${total}${n >= 5 ? "\n(5+ knives rate of £10 each applied)" : ""}\nPickup and delivery: Free\nTOTAL DUE: £${total}\n\n` +
+    `Knife sharpening: ${n} x £${rate} = £${total}${n >= 5 ? "\n(5+ knives rate of £10 each applied)" : ""}\nPickup and delivery: Free\nSubtotal (excluding VAT): £${net}\nVAT at 20%: £${vat}\nTOTAL DUE (including VAT): £${total}\n\n` +
     `Payment: ${d.payment} - due on the day of drop-off.\n${d.notes ? "Notes: " + d.notes + "\n" : ""}\nThank you for choosing Goka Blades.`;
 
   return { number, total, html, text };
@@ -120,7 +128,7 @@ export async function onRequestPost({ request, env }) {
   if (err) return json({ ok: false, error: "invalid", field: err }, 400);
 
   const site = String(env.SITE_URL || "").replace(/\/+$/, "");
-  const inv = buildInvoice(d, new Date(), site);
+  const inv = buildInvoice(d, new Date(), site, env.VAT_NUMBER);
   const owner = env.OWNER_EMAIL || "info@gokablades.com";
   const subject = `Your Goka Blades pickup request and invoice ${inv.number}`;
   try {
