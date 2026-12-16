@@ -57,7 +57,7 @@ ${row("Pickup address", d.pickup)}${row("Delivery address", delivery)}${row("Pic
 <tr><td style="padding:14px 10px;font-size:18px;font-weight:bold">Total due</td><td align="right" style="padding:14px 10px;font-size:22px;font-weight:bold">&pound;${total}</td></tr></table>
 <p style="margin:14px 0 0;font-size:14px;color:#1a1a1a"><b>Payment:</b> ${esc(d.payment)}. Payment is due on the day of drop-off.</p>
 ${d.notes ? `<p style="margin:10px 0 0;font-size:14px;color:#1a1a1a"><b>Notes:</b> ${esc(d.notes).replace(/\n/g, "<br>")}</p>` : ""}
-<p style="margin:22px 0 0;font-size:14px;color:#1a1a1a">Thank you for choosing Goka Blades. We will confirm your pickup when you book. If anything here looks wrong, reply to this email or call 07463 744999.</p>
+<p style="margin:22px 0 0;font-size:14px;color:#1a1a1a">Thank you for choosing Goka Blades. If anything here looks wrong, reply to this email or call 07463 744999.</p>
 </td></tr>
 <tr><td style="background:#111;padding:14px 28px;color:#bbb;font-size:12px">Goka Blades &middot; Professional Knife Sharpening &middot; Free Pickup &amp; Delivery<br>You received this because a pickup request was made with your email address on our website. See our Privacy Policy on our website for how we use your information.</td></tr>
 </table></td></tr></table></body></html>`;
