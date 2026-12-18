@@ -4,6 +4,7 @@
 //   RESEND_API_KEY  - secret API key from resend.com
 //   FROM_EMAIL      - verified sender, e.g. "Goka Blades <invoices@gokablades.com>"
 //   OWNER_EMAIL     - where the business copy goes (defaults to info@gokablades.com)
+//   REPLY_TO_EMAIL  - optional; reply-to on the customer invoice (defaults to info@gokablades.com)
 //   SITE_URL        - public address of the site, e.g. https://gokablades.com (used for the logo)
 
 const json = (obj, status = 200) =>
@@ -142,10 +143,11 @@ export async function onRequestPost({ request, env }) {
 
   const site = String(env.SITE_URL || "").replace(/\/+$/, "");
   const inv = buildInvoice(d, new Date(), site);
-  const owner = env.OWNER_EMAIL || "info@gokablades.com";
+  const owner = env.OWNER_EMAIL || "info@gokablades.com"; // where the business copy is delivered
+  const replyTo = env.REPLY_TO_EMAIL || "info@gokablades.com"; // where customer replies go
   const subject = `Your Goka Blades pickup request and invoice ${inv.number}`;
   try {
-    await send(env, { from: env.FROM_EMAIL, to: [d.email], reply_to: owner, subject, html: inv.html, text: inv.text });
+    await send(env, { from: env.FROM_EMAIL, to: [d.email], reply_to: replyTo, subject, html: inv.html, text: inv.text });
     await send(env, {
       from: env.FROM_EMAIL, to: [owner], reply_to: d.email,
       subject: `New pickup request ${inv.number} from ${d.name}`, html: inv.html, text: inv.text,
