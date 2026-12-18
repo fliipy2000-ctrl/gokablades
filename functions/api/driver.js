@@ -103,23 +103,17 @@ export async function onRequestGet({ request, env }) {
   });
 }
 
-export async function onRequestPost({ request, env }) {
-  if (!env.DRIVER_PASSCODE || !env.BOOKINGS || !env.RESEND_API_KEY || !env.FROM_EMAIL) return json({ ok: false, error: "not_configured" }, 503);
-  if (!passOk(request, env)) return json({ ok: false, error: "unauthorised" }, 401);
-  let body;
-  try { body = await request.json(); } catch { return json({ ok: false, error: "bad_request" }, 400); }
-  const kind = body && body.kind;
-  if (kind !== "pickup" && kind !== "dropoff") return json({ ok: false, error: "bad_request" }, 400);
+async function notify(env, kind, id) {
   const list = await load(env);
-  const x = list.find((y) => y.n === body.id);
-  if (!x || !x.email) return json({ ok: false, error: "not_found" }, 404);
+  const x = list.find((y) => y.n === id);
+  if (!x || !x.email) return { status: 404, body: { ok: false, error: "not_found" } };
   const flag = kind === "pickup" ? "pickupSent" : "dropSent";
-  if (x[flag]) return json({ ok: true, already: true, sentAt: x[flag] });
+  if (x[flag]) return { status: 200, body: { ok: true, already: true, sentAt: x[flag] } };
   const m = messages(kind, x);
   try {
     await send(env, { from: env.FROM_EMAIL, to: [x.email], reply_to: env.REPLY_TO_EMAIL || "info@gokablades.com", subject: m.subject, html: m.html, text: m.text });
   } catch {
-    return json({ ok: false, error: "email_failed" }, 502);
+    return { status: 502, body: { ok: false, error: "email_failed" } };
   }
   const smsResult = await sms(env, x.phone, m.smsBody);
   const fresh = await load(env); // re-read so a booking made meanwhile is not lost
@@ -127,7 +121,78 @@ export async function onRequestPost({ request, env }) {
   const at = Date.now();
   if (y) y[flag] = at;
   await env.BOOKINGS.put(DAY_KEY, JSON.stringify(fresh), { expirationTtl: 8 * 24 * 3600 });
-  return json({ ok: true, email: "sent", sms: smsResult, sentAt: at });
+  return { status: 200, body: { ok: true, email: "sent", sms: smsResult, sentAt: at } };
+}
+
+const km = (a, b) => {
+  const R = 6371, t = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * t, dLon = (b.lon - a.lon) * t;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+
+// Minutes of driving from `from` to `to`. Uses OpenRouteService when a key is set, otherwise a rough straight-line guess.
+async function driveMinutes(env, from, to) {
+  if (env.ORS_API_KEY) {
+    try {
+      const r = await fetch("https://api.openrouteservice.org/v2/matrix/driving-car", {
+        method: "POST",
+        headers: { authorization: env.ORS_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ locations: [[from.lon, from.lat], [to.lon, to.lat]], sources: [0], destinations: [1], metrics: ["duration"] }),
+      });
+      if (r.ok) {
+        const j = await r.json();
+        const sec = j && j.durations && j.durations[0] && j.durations[0][0];
+        if (typeof sec === "number") return { min: sec / 60, source: "route" };
+      }
+    } catch {}
+  }
+  return { min: (km(from, to) * 1.35) / 0.55, source: "estimate" }; // ~33 km/h average, 1.35x for roads
+}
+
+const okCoord = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && lat > 49 && lat < 61 && lon > -9 && lon < 3;
+
+async function track(env, kind, lat, lon) {
+  const field = kind === "pickup" ? "pickup" : "delivery";
+  const flag = kind === "pickup" ? "pickupSent" : "dropSent";
+  const items = (await load(env)).filter((x) => x.email && !x.dropSent && !x[flag]);
+  if (!items.length) return { ok: true, next: null, done: true };
+  const { ordered } = await order(env, items, field);
+  const next = ordered[0];
+  const pc = postcodeOf(next[field]);
+  const geo = await geocode([pc]);
+  const g = pc && geo[pc.replace(/\s+/g, "")];
+  if (!g) return { ok: true, next: { name: next.name, etaMin: null }, note: "address_not_found" };
+  const eta = await driveMinutes(env, { lat, lon }, g);
+  const limit = Number(env.AUTO_MINUTES) > 0 ? Number(env.AUTO_MINUTES) : 10;
+  const out = { ok: true, next: { id: next.n, name: next.name, etaMin: Math.round(eta.min), source: eta.source }, sent: null };
+  if (eta.min <= limit) {
+    // at most one automatic message every 3 minutes, so a cluster of nearby stops is not all alerted at once
+    let last = 0;
+    try { last = Number(await env.BOOKINGS.get("auto:last")) || 0; } catch {}
+    if (Date.now() - last > 3 * 60 * 1000) {
+      await env.BOOKINGS.put("auto:last", String(Date.now()), { expirationTtl: 600 });
+      const r = await notify(env, kind, next.n);
+      if (r.body.ok && !r.body.already) out.sent = { id: next.n, name: next.name, sms: r.body.sms };
+    }
+  }
+  return out;
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.DRIVER_PASSCODE || !env.BOOKINGS || !env.RESEND_API_KEY || !env.FROM_EMAIL) return json({ ok: false, error: "not_configured" }, 503);
+  if (!passOk(request, env)) return json({ ok: false, error: "unauthorised" }, 401);
+  let body;
+  try { body = await request.json(); } catch { return json({ ok: false, error: "bad_request" }, 400); }
+  const kind = body && body.kind;
+  if (kind !== "pickup" && kind !== "dropoff") return json({ ok: false, error: "bad_request" }, 400);
+  if (body.action === "track") {
+    const lat = Number(body.lat), lon = Number(body.lon);
+    if (!okCoord(lat, lon)) return json({ ok: false, error: "bad_location" }, 400);
+    return json(await track(env, kind, lat, lon));
+  }
+  const r = await notify(env, kind, body.id);
+  return json(r.body, r.status);
 }
 
 export const onRequest = () => json({ ok: false, error: "method_not_allowed" }, 405);

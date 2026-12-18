@@ -25,6 +25,11 @@ a{color:#F7E631}
 <div id="login"><h2>Enter passcode</h2><input id="pw" type="password" autocomplete="current-password" placeholder="Driver passcode"><button id="go">Open</button><div class="msg" id="lmsg"></div></div>
 <div id="app" hidden>
 <div class="note" id="smsnote"></div>
+<div class="card" id="auto"><div class="nm">Auto alerts</div>
+<div class="mt">Start this when you set off. We email the next customer automatically when you are about 10 minutes away. Keep this screen open. Your location is only used for this and is not stored.</div>
+<div id="astat" class="ad" style="margin-top:10px"></div>
+<button id="a-pk">Start: pickups</button><button id="a-dp">Start: drop offs</button><button id="a-stop" class="arm" hidden>Stop auto alerts</button></div>
+
 <h2>Pickups (Sunday)</h2><div id="pk"></div><div id="pkl"></div>
 <h2>Drop offs (Monday)</h2><div id="dp"></div><div id="dpl"></div>
 <button id="rf" class="arm" style="margin-top:24px">Refresh list</button>
@@ -64,6 +69,40 @@ document.addEventListener("click",function(e){
   else{b.disabled=false;b.classList.remove("arm");b.textContent="Failed - tap to try again"}
  }).catch(function(){b.disabled=false;b.classList.remove("arm");b.textContent="Failed - tap to try again"});
 });
+
+var watchId=null,wake=null,lastPost=0,akind="",pos=null,tick=null;
+function astat(t,c){var e=$("astat");e.textContent=t;e.className="ad "+(c||"")}
+function setAuto(on){$("a-pk").hidden=on;$("a-dp").hidden=on;$("a-stop").hidden=!on}
+function track(){
+ if(!pos||!akind)return;
+ api("POST",{action:"track",kind:akind,lat:pos.latitude,lon:pos.longitude}).then(function(j){
+  if(!j.ok){astat("Could not check your position. Retrying...","msg");return}
+  if(j.done){astat("All "+(akind==="pickup"?"pickups":"drop offs")+" have been alerted. You can stop auto alerts.","ok");return}
+  var n=j.next;
+  if(j.sent){astat("Alert sent to "+j.sent.name+".","ok");load()}
+  else if(n&&n.etaMin!==null)astat("Next: "+n.name+" - about "+n.etaMin+" min away"+(n.source==="estimate"?" (rough estimate)":""))
+  else astat("Next: "+(n?n.name:"")+" - address could not be placed, use the button.","msg");
+ }).catch(function(){astat("No connection. Retrying...","msg")});
+}
+function startAuto(kind){
+ if(!navigator.geolocation){astat("This phone does not support location.","msg");return}
+ akind=kind;astat("Waiting for your location...");setAuto(true);
+ watchId=navigator.geolocation.watchPosition(function(p){pos=p.coords;var now=Date.now();if(now-lastPost>20000){lastPost=now;track()}},
+  function(e){astat(e.code===1?"Location is blocked. Allow location for this site and try again.":"Could not get your location.","msg");stopAuto(true)},
+  {enableHighAccuracy:true,maximumAge:10000,timeout:30000});
+ tick=setInterval(function(){if(pos&&Date.now()-lastPost>25000){lastPost=Date.now();track()}},5000);
+ if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(l){wake=l}).catch(function(){})}
+}
+function stopAuto(keepMsg){
+ if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
+ if(tick){clearInterval(tick);tick=null}
+ if(wake){try{wake.release()}catch(e){}wake=null}
+ akind="";pos=null;setAuto(false);if(!keepMsg)astat("Auto alerts stopped.");
+}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&akind&&navigator.wakeLock&&!wake){navigator.wakeLock.request("screen").then(function(l){wake=l}).catch(function(){})}});
+$("a-pk").onclick=function(){startAuto("pickup")};
+$("a-dp").onclick=function(){startAuto("dropoff")};
+$("a-stop").onclick=function(){stopAuto()};
 if(pass)load();
 })();
 </script></body></html>
