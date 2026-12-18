@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Driver | Goka Blades</title>
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font:16px/1.45 Inter,Arial,sans-serif}
+header{background:#000;border-bottom:4px solid #F7E631;padding:14px 18px;display:flex;align-items:center;gap:12px}
+header img{height:42px}header b{color:#F7E631;letter-spacing:.08em;text-transform:uppercase}
+main{max-width:640px;margin:0 auto;padding:18px}
+h2{color:#F7E631;text-transform:uppercase;letter-spacing:.04em;font-size:1.2rem;margin:26px 0 10px}
+.card{background:#141414;border:1px solid #2c2c2c;border-radius:12px;padding:14px 16px;margin:10px 0}
+.card.done{opacity:.55}.n{color:#F7E631;font-weight:800;margin-right:6px}
+.nm{font-weight:700;font-size:1.05rem}.ad{color:#ccc;margin:4px 0 2px}.mt{color:#999;font-size:.9rem}
+button,.btn{font:inherit;font-weight:800;border:0;border-radius:10px;padding:14px 16px;width:100%;margin-top:10px;background:#F7E631;color:#000;cursor:pointer;display:block;text-align:center;text-decoration:none}
+button.arm{background:#fff}button:disabled{background:#333;color:#aaa;cursor:default}
+.btn.map{background:transparent;color:#F7E631;border:2px solid #F7E631}
+input{font:inherit;width:100%;padding:14px;border-radius:10px;border:1px solid #444;background:#111;color:#fff}
+.msg{color:#ff8a8a;margin-top:8px}.ok{color:#8be28b}.note{color:#bbb;font-size:.9rem}
+a{color:#F7E631}
+</style></head><body>
+<header><img src="/logo.png" alt="Goka Blades"><b>Driver</b></header>
+<main>
+<div id="login"><h2>Enter passcode</h2><input id="pw" type="password" autocomplete="current-password" placeholder="Driver passcode"><button id="go">Open</button><div class="msg" id="lmsg"></div></div>
+<div id="app" hidden>
+<div class="note" id="smsnote"></div>
+<h2>Pickups (Sunday)</h2><div id="pk"></div><div id="pkl"></div>
+<h2>Drop offs (Monday)</h2><div id="dp"></div><div id="dpl"></div>
+<button id="rf" class="arm" style="margin-top:24px">Refresh list</button>
+</div></main>
+<script>
+(function(){
+var pass=""; try{pass=sessionStorage.getItem("gb_driver")||""}catch(e){}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function api(method,body){return fetch("/api/driver",{method:method,headers:{"x-passcode":pass,"content-type":"application/json"},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
+function tm(t){return new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
+function render(id,list,kind){
+ var el=$(id); if(!list.length){el.innerHTML='<div class="card note">No stops yet.</div>';return}
+ el.innerHTML=list.map(function(s,i){
+  return '<div class="card'+(s.sentAt?' done':'')+'"><div class="nm"><span class="n">'+(i+1)+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt">'+esc(s.knives)+' knives &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div>'+
+  (s.sentAt?'<button disabled>Sent at '+tm(s.sentAt)+'</button>':'<button data-k="'+kind+'" data-i="'+esc(s.id)+'">10 mins away</button>')+'</div>'});
+}
+function links(id,ls){ $(id).innerHTML=ls.map(function(l,i){return '<a class="btn map" target="_blank" rel="noopener" href="'+esc(l)+'">Open route in Google Maps'+(ls.length>1?' (part '+(i+1)+')':'')+'</a>'}).join("")}
+function load(){
+ return api("GET").then(function(j){
+  if(j._s===401){try{sessionStorage.removeItem("gb_driver")}catch(e){}; $("app").hidden=true;$("login").hidden=false;$("lmsg").textContent="Wrong passcode.";return}
+  if(!j.ok){$("login").hidden=true;$("app").hidden=false;$("pk").innerHTML='<div class="card msg">Driver page is not set up yet.</div>';return}
+  $("login").hidden=true;$("app").hidden=false;
+  $("smsnote").textContent=j.smsReady?"Customers get an email and a text.":"Customers get an email. Text messages are not set up yet.";
+  render("pk",j.pickups,"pickup");render("dp",j.dropoffs,"dropoff");links("pkl",j.pickupLinks);links("dpl",j.dropoffLinks);
+ }).catch(function(){$("lmsg").textContent="Could not load. Check your connection."});
+}
+$("go").onclick=function(){pass=$("pw").value;try{sessionStorage.setItem("gb_driver",pass)}catch(e){}load()};
+$("pw").onkeydown=function(e){if(e.key==="Enter")$("go").click()};
+$("rf").onclick=load;
+document.addEventListener("click",function(e){
+ var b=e.target.closest("button[data-k]"); if(!b)return;
+ if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again to send";setTimeout(function(){if(b.isConnected&&!b.disabled){b.classList.remove("arm");b.textContent="10 mins away"}},4000);return}
+ b.disabled=true;b.textContent="Sending...";
+ api("POST",{kind:b.dataset.k,id:b.dataset.i}).then(function(j){
+  if(j.ok){b.textContent="Sent at "+tm(j.sentAt)+(j.sms==="failed"?" (text failed)":"");b.classList.remove("arm");b.closest(".card").classList.add("done")}
+  else{b.disabled=false;b.classList.remove("arm");b.textContent="Failed - tap to try again"}
+ }).catch(function(){b.disabled=false;b.classList.remove("arm");b.textContent="Failed - tap to try again"});
+});
+if(pass)load();
+})();
+</script></body></html>

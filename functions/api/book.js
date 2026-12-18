@@ -11,6 +11,9 @@
 //   BOOKINGS        - KV namespace binding (Pages > Settings > Bindings) that remembers the week's requests
 //   ROUTE_EMAIL     - who gets the route (defaults to fliipy2000@gmail.com)
 //   BASE_POSTCODE   - optional start point for the route (e.g. your home or workshop postcode)
+// Driver page (/driver) - "10 minutes away" email + text to the customer:
+//   DRIVER_PASSCODE - passcode the driver types to open /driver (secret)
+//   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN (secret), TWILIO_FROM - optional, for the text message
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -18,7 +21,7 @@ const json = (obj, status = 200) =>
     headers: { "content-type": "application/json", "cache-control": "no-store" },
   });
 
-const esc = (x) =>
+export const esc = (x) =>
   String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const clean = (v, max) => String(v ?? "").replace(/[\r\u0000-\u001f]+/g, " ").trim().slice(0, max);
@@ -91,7 +94,7 @@ const okPhone = (v) => {
   return /^0\d{9,10}$/.test(d) && (!d.startsWith("07") || d.length === 11);
 };
 
-const PC = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i;
+export const PC = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i;
 const okAddr = (v) => {
   if (!PC.test(v)) return false;
   const rest = v.replace(PC, "").replace(/[,.\n]+/g, " ").trim();
@@ -128,12 +131,12 @@ export function validate(body) {
 const ROUTE_MIN = 3; // plan a route once a pickup day has this many requests
 const KEEP_MS = 7 * 24 * 3600 * 1000;
 
-const postcodeOf = (addr) => {
+export const postcodeOf = (addr) => {
   const m = String(addr).match(PC);
   return m ? m[0].toUpperCase().replace(/\s+/g, "").replace(/^(.+)(\d[A-Z]{2})$/, "$1 $2") : null;
 };
 
-async function geocode(postcodes) {
+export async function geocode(postcodes) {
   const out = {};
   const list = [...new Set(postcodes.filter(Boolean))];
   if (!list.length) return out;
@@ -237,12 +240,16 @@ async function recordAndMaybePlan(env, d, inv) {
   let list = [];
   try { list = JSON.parse((await env.BOOKINGS.get(key)) || "[]"); } catch {}
   list = list.filter((x) => now - x.t < KEEP_MS);
-  list.push({ n: inv.number, name: d.name, pickup: d.pickup, phone: d.phone, knives: d.knives, t: now });
+  list.push({
+    n: inv.number, name: d.name, email: d.email, pickup: d.pickup,
+    delivery: d.sameAddress ? d.pickup : d.delivery,
+    phone: d.phone, knives: d.knives, payment: d.payment, total: inv.total, t: now,
+  });
   await env.BOOKINGS.put(key, JSON.stringify(list), { expirationTtl: 8 * 24 * 3600 });
   if (list.length >= ROUTE_MIN) await planAndSend(env, d.pickupDay, list);
 }
 
-async function send(env, payload) {
+export async function send(env, payload) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
