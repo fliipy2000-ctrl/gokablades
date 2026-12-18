@@ -330,6 +330,9 @@ footer a{justify-content:center}
 <p>Not sure we cover your area? <a href="#pickup-areas"><b>Check your postcode →</b></a></p></div>
 </div>
 </div></section></div>
+<div class="page" id="pg-booking-confirmed" hidden>
+<div class="pagehead"><div class="wrap"><div class="eyebrow">Booking</div><h1>Request Received</h1></div></div>
+<section class="band"><div class="wrap"><div class="res" id="bkdone" aria-live="polite" style="max-width:640px"></div><p style="margin-top:22px"><a class="btn" href="#home">Back to Home</a></p></div></section></div>
 <div class="page" id="pg-privacy" hidden>
 <div class="pagehead"><div class="wrap"><div class="eyebrow">Privacy</div><h1>Privacy Policy</h1><p>How Goka Blades collects, uses and protects your personal information. Last updated 18 December 2026.</p></div></div>
 <section class="band"><div class="wrap legal">
@@ -437,10 +440,10 @@ var PRICES={standard:6,specialty:9,serrated:7,japanese:10,shears:6,repair:12};
 var BUNDLE={min:10,pct:10};
 var BUNDLE_NOTE="Commercial chef bundle: "+BUNDLE.pct+"% off when you book "+BUNDLE.min+" or more knives.";
 var ZONES=[{name:"Downham Market",day:"Sunday, 3pm – 6pm",prefixes:["PE38"]},{name:"King’s Lynn",day:"Sunday, 3pm – 6pm",prefixes:["PE30","PE31","PE32","PE33","PE34"]},{name:"Swaffham",day:"Sunday, 3pm – 6pm",prefixes:["PE37"]},{name:"Ely",day:"Sunday, 3pm – 6pm",prefixes:["CB6","CB7"]},{name:"Wisbech",day:"Sunday, 3pm – 6pm",prefixes:["PE13","PE14"]}];
-var PAGES=["home","how-it-works","what-we-sharpen","prices","pickup-areas","maintenance-guide","contact","privacy"];
-var TITLES={home:"Home","how-it-works":"How It Works","what-we-sharpen":"What We Sharpen",prices:"Prices","pickup-areas":"Pickup Areas","maintenance-guide":"Maintenance Guide",contact:"Contact & Book Pickup",privacy:"Privacy Policy"};
+var PAGES=["home","how-it-works","what-we-sharpen","prices","pickup-areas","maintenance-guide","contact","booking-confirmed","privacy"];
+var TITLES={home:"Home","how-it-works":"How It Works","what-we-sharpen":"What We Sharpen",prices:"Prices","pickup-areas":"Pickup Areas","maintenance-guide":"Maintenance Guide",contact:"Contact & Book Pickup","booking-confirmed":"Request Received",privacy:"Privacy Policy"};
 var $=function(i){return document.getElementById(i)};
-function route(){var h=location.hash.slice(1);if(PAGES.indexOf(h)<0)h="home";
+function route(){var h=location.hash.slice(1);if(PAGES.indexOf(h)<0)h="home";if(h==="booking-confirmed"&&!$("bkdone").innerHTML){location.replace("#contact");return}
 PAGES.forEach(function(p){$("pg-"+p).hidden=p!==h});
 document.querySelectorAll("nav a[data-p]").forEach(function(a){a.classList.toggle("on",a.dataset.p===h)});
 $("menu").classList.remove("open");$("burger").setAttribute("aria-expanded","false");
@@ -511,9 +514,9 @@ var ctl=window.AbortController?new AbortController():null,tmo=setTimeout(functio
 var fin=function(){clearTimeout(tmo);btn.disabled=false;btn.textContent=btxt};
 fetch("/api/book",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined})
 .then(function(r){return r.json().then(function(j){return{ok:r.ok&&j&&j.ok===true,j:j}})})
-.then(function(x){fin();if(x.ok&&x.j.invoice){o.hidden=false;
-o.innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your pickup request has been received and your invoice <b>'+esc(x.j.invoice)+'</b> (total \u00a3'+esc(x.j.total)+') has been emailed to '+esc(g("e"))+'. A copy has also gone to us. Please check your spam folder if you can\u2019t see it.<p style="margin:10px 0 0;color:var(--mute);font-size:.85rem">Prefer to talk? Call 07463 744999.</p>';
-o.scrollIntoView({block:"nearest"})}else{showMail()}})
+.then(function(x){fin();if(x.ok&&x.j.invoice){o.hidden=true;o.innerHTML="";
+$("bkdone").innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your pickup request has been received and your invoice <b>'+esc(x.j.invoice)+'</b> (total \u00a3'+esc(x.j.total)+') has been emailed to '+esc(g("e"))+'. A copy has also gone to us. Please check your spam folder if you can\u2019t see it.<p style="margin:10px 0 0;color:var(--mute);font-size:.85rem">Prefer to talk? Call 07463 744999.</p>';
+$("bk").reset();["k","same"].forEach(function(i){$(i).dispatchEvent(new Event(i==="same"?"change":"input",{bubbles:true}))});location.hash="booking-confirmed"}else{showMail()}})
 .catch(function(){fin();showMail()});});
 </script>
 <script>
