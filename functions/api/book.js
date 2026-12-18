@@ -6,6 +6,11 @@
 //   OWNER_EMAIL     - where the business copy goes (defaults to info@gokablades.com)
 //   REPLY_TO_EMAIL  - optional; reply-to on the customer invoice (defaults to info@gokablades.com)
 //   SITE_URL        - public address of the site, e.g. https://gokablades.com (used for the logo)
+// Route planning (optional): when 3 or more requests are waiting for the same pickup day, the shortest
+// collection route is emailed as a Google Maps link.
+//   BOOKINGS        - KV namespace binding (Pages > Settings > Bindings) that remembers the week's requests
+//   ROUTE_EMAIL     - who gets the route (defaults to fliipy2000@gmail.com)
+//   BASE_POSTCODE   - optional start point for the route (e.g. your home or workshop postcode)
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -118,6 +123,125 @@ export function validate(body) {
   return { d, err };
 }
 
+
+// ---------- Route planning ----------
+const ROUTE_MIN = 3; // plan a route once a pickup day has this many requests
+const KEEP_MS = 7 * 24 * 3600 * 1000;
+
+const postcodeOf = (addr) => {
+  const m = String(addr).match(PC);
+  return m ? m[0].toUpperCase().replace(/\s+/g, "").replace(/^(.+)(\d[A-Z]{2})$/, "$1 $2") : null;
+};
+
+async function geocode(postcodes) {
+  const out = {};
+  const list = [...new Set(postcodes.filter(Boolean))];
+  if (!list.length) return out;
+  try {
+    const r = await fetch("https://api.postcodes.io/postcodes", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ postcodes: list }),
+    });
+    if (!r.ok) return out;
+    const j = await r.json();
+    for (const it of j.result || []) {
+      if (it.result) out[it.query.toUpperCase().replace(/\s+/g, "")] = { lat: it.result.latitude, lon: it.result.longitude };
+    }
+  } catch {}
+  return out;
+}
+
+const km = (a, b) => {
+  const R = 6371, t = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * t, dLon = (b.lon - a.lon) * t;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+};
+
+// Shortest open route through the stops (start point fixed if given). Exact for up to 8 stops, nearest-neighbour beyond.
+export function orderStops(stops, start) {
+  const n = stops.length;
+  const dist = (a, b) => km(a, b);
+  const len = (order) => {
+    let t = 0, prev = start || null;
+    for (const i of order) { if (prev) t += dist(prev, stops[i]); prev = stops[i]; }
+    return t;
+  };
+  const idx = stops.map((_, i) => i);
+  if (n <= 8) {
+    let best = null, bestLen = Infinity;
+    const rec = (cur, rest) => {
+      if (!rest.length) { const l = len(cur); if (l < bestLen) { bestLen = l; best = cur.slice(); } return; }
+      for (let k = 0; k < rest.length; k++) rec([...cur, rest[k]], rest.filter((_, j) => j !== k));
+    };
+    rec([], idx);
+    return { order: best, km: bestLen };
+  }
+  let rest = idx.slice(), cur = [], prev = start || stops[0];
+  if (!start) { cur.push(0); rest = rest.slice(1); }
+  while (rest.length) {
+    let bi = 0;
+    for (let k = 1; k < rest.length; k++) if (dist(prev, stops[rest[k]]) < dist(prev, stops[rest[bi]])) bi = k;
+    prev = stops[rest[bi]]; cur.push(rest[bi]); rest.splice(bi, 1);
+  }
+  return { order: cur, km: len(cur) };
+}
+
+// Google Maps directions links (max 10 places per link)
+export function mapLinks(places) {
+  const links = [];
+  for (let i = 0; i < places.length - 1; i += 9) {
+    const seg = places.slice(i, i + 10);
+    if (seg.length < 2) break;
+    const q = new URLSearchParams({ api: "1", origin: seg[0], destination: seg[seg.length - 1], travelmode: "driving" });
+    if (seg.length > 2) q.set("waypoints", seg.slice(1, -1).join("|"));
+    links.push("https://www.google.com/maps/dir/?" + q.toString());
+  }
+  return links;
+}
+
+async function planAndSend(env, day, items) {
+  const geo = await geocode([...items.map((x) => postcodeOf(x.pickup)), postcodeOf(env.BASE_POSTCODE || "")]);
+  const withGeo = items.map((x) => ({ ...x, g: geo[(postcodeOf(x.pickup) || "").replace(/\s+/g, "")] }));
+  const found = withGeo.filter((x) => x.g);
+  const missing = withGeo.filter((x) => !x.g);
+  const baseKey = (postcodeOf(env.BASE_POSTCODE || "") || "").replace(/\s+/g, "");
+  const start = baseKey ? geo[baseKey] : null;
+  let ordered = found, totalKm = 0;
+  if (found.length > 1 || start) {
+    const r = orderStops(found.map((x) => x.g), start);
+    ordered = r.order.map((i) => found[i]);
+    totalKm = r.km;
+  }
+  ordered = [...ordered, ...missing];
+  const places = ordered.map((x) => x.pickup.replace(/\s*\n+\s*/g, ", "));
+  if (env.BASE_POSTCODE) places.unshift(env.BASE_POSTCODE);
+  const links = mapLinks(places);
+  const to = env.ROUTE_EMAIL || "fliipy2000@gmail.com";
+  const lines = ordered.map((x, i) => `${i + 1}. ${x.name} - ${x.pickup.replace(/\s*\n+\s*/g, ", ")} (${x.knives} knives, ${x.phone}) [${x.n}]`);
+  const note = missing.length ? `\nCould not place ${missing.length} address(es) on the map automatically; they are added at the end, please check them.` : "";
+  const text = `Collection route for ${day} (${items.length} pickups)\n\n${lines.join("\n")}\n\n` +
+    links.map((l, i) => `${links.length > 1 ? "Part " + (i + 1) + ": " : "Google Maps route: "}${l}`).join("\n") + note + "\n\nStops are ordered by shortest distance. Google Maps shows the final drive time.";
+  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#1a1a1a"><h2 style="margin:0 0 8px">Collection route: ${esc(day)}</h2><p>${items.length} pickups, ordered for the shortest trip.</p><ol>` +
+    ordered.map((x) => `<li><b>${esc(x.name)}</b> &ndash; ${esc(x.pickup.replace(/\s*\n+\s*/g, ", "))}<br><span style="color:#666">${x.knives} knives &middot; ${esc(x.phone)} &middot; ${esc(x.n)}</span></li>`).join("") +
+    `</ol>` + links.map((l, i) => `<p><a href="${esc(l)}" style="background:#F7E631;color:#000;padding:10px 16px;text-decoration:none;font-weight:bold;border-radius:4px;display:inline-block">Open ${links.length > 1 ? "part " + (i + 1) + " in " : "in "}Google Maps</a></p>`).join("") +
+    (missing.length ? `<p style="color:#b00">Could not place ${missing.length} address(es) on the map automatically; they are added at the end, please check them.</p>` : "") + `</div>`;
+  await send(env, { from: env.FROM_EMAIL, to: [to], subject: `Collection route for ${day} (${items.length} pickups)`, html, text });
+}
+
+async function recordAndMaybePlan(env, d, inv) {
+  if (!env.BOOKINGS) return;
+  const key = "day:" + d.pickupDay;
+  const now = Date.now();
+  let list = [];
+  try { list = JSON.parse((await env.BOOKINGS.get(key)) || "[]"); } catch {}
+  list = list.filter((x) => now - x.t < KEEP_MS);
+  list.push({ n: inv.number, name: d.name, pickup: d.pickup, phone: d.phone, knives: d.knives, t: now });
+  await env.BOOKINGS.put(key, JSON.stringify(list), { expirationTtl: 8 * 24 * 3600 });
+  if (list.length >= ROUTE_MIN) await planAndSend(env, d.pickupDay, list);
+}
+
 async function send(env, payload) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -155,6 +279,7 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ ok: false, error: "send_failed" }, 502);
   }
+  try { await recordAndMaybePlan(env, d, inv); } catch {} // route planning must never fail a booking
   return json({ ok: true, invoice: inv.number, total: inv.total });
 }
 
