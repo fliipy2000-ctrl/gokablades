@@ -23,7 +23,7 @@ const esc = (x) =>
 
 const clean = (v, max) => String(v ?? "").replace(/[\r\u0000-\u001f]+/g, " ").trim().slice(0, max);
 
-const PICKUP_DAYS = ["Thursday 9am - 2pm", "Friday 9am - 2pm"];
+const PICKUP_DAYS = ["Sunday 3pm - 6pm"];
 const PAYMENTS = ["Cash", "Card"];
 
 export function buildInvoice(d, now = new Date(), site = "") {

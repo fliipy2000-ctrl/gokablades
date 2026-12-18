@@ -295,8 +295,7 @@ footer a{justify-content:center}
 <div class="page" id="pg-contact" hidden>
 <div class="pagehead"><div class="wrap"><h1>Book Your Knife Pickup</h1><p>Send a request and we’ll be in touch to confirm.</p></div></div>
 <section class="band" style="padding-bottom:0"><div class="wrap"><h2 class="pdh">Pickup Days</h2><div class="grid pdays">
-<div class="card"><h3>Thursday Pickup</h3><p><b class="pl">Pickup:</b> Thursdays, 9am – 2pm</p><p><b class="pl">Drop off:</b> Friday, 9am – 2pm</p></div>
-<div class="card"><h3>Friday Pickup</h3><p><b class="pl">Pickup:</b> Fridays, 9am – 5pm</p><p><b class="pl">Drop off:</b> Sunday, 3pm – 6pm</p></div></div></div></section>
+<div class="card"><h3>Sunday Pickup</h3><p><b class="pl">Pickup:</b> Sundays, 3pm – 6pm</p><p><b class="pl">Drop off:</b> Mondays, 3pm – 7pm</p></div></div></div></section>
 <section class="band"><div class="wrap two">
 <div><h2>Pickup Request</h2><div class="card"><form id="bk" novalidate>
 <label for="n">Full name</label><input id="n" autocomplete="name"><div class="err"></div>
@@ -308,7 +307,7 @@ footer a{justify-content:center}
 <label for="k">Number of knives</label><div class="numwrap"><input id="k" type="number" min="1" inputmode="numeric"><div class="err"></div><div class="stp"><button type="button" id="kup" aria-label="Increase number of knives"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="kdn" aria-label="Decrease number of knives"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
 <div class="qest" id="qest" aria-live="polite"><div class="qrate">£12 per knife · <b>5 or more knives: £10 each</b></div><div class="qtot">Estimated total: <b id="qtot">£0</b></div><div class="qline" id="qline">Enter the number of knives to see your estimate.</div></div>
 <fieldset class="pay"><legend>Preferred method of payment</legend><div class="payopts"><label class="chk"><input type="radio" name="pay" value="Cash"> Cash</label><label class="chk"><input type="radio" name="pay" value="Card"> Card</label></div><p class="paynote"><span aria-hidden="true">ⓘ</span> Payment is due on the day of drop-off.</p><div class="err"></div></fieldset>
-<fieldset class="pickd"><legend>Pickup day</legend><div class="payopts pdopts"><label class="chk"><input type="radio" name="pday" value="Thursday 9am - 2pm"> Thursday 9am – 2pm</label><label class="chk"><input type="radio" name="pday" value="Friday 9am - 2pm"> Friday 9am – 2pm</label></div><div class="err"></div></fieldset>
+<fieldset class="pickd"><legend>Pickup day</legend><div class="payopts pdopts"><label class="chk"><input type="radio" name="pday" value="Sunday 3pm - 6pm" checked> Sunday 3pm – 6pm</label></div><div class="err"></div></fieldset>
 <label for="m">Notes (optional)</label><textarea id="m" rows="2"></textarea><div class="err"></div>
 <input id="bkhp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><p></p><button class="btn" type="submit">Send Pickup Request</button></form>
 <div class="res" id="bkout" hidden aria-live="polite"></div></div></div>
@@ -420,7 +419,7 @@ footer a{justify-content:center}
 var PRICES={standard:6,specialty:9,serrated:7,japanese:10,shears:6,repair:12};
 var BUNDLE={min:10,pct:10};
 var BUNDLE_NOTE="Commercial chef bundle: "+BUNDLE.pct+"% off when you book "+BUNDLE.min+" or more knives.";
-var ZONES=[{name:"Downham Market",day:"Monday",prefixes:["PE38"]},{name:"King’s Lynn",day:"Tuesday",prefixes:["PE30","PE31","PE32","PE33","PE34"]},{name:"Swaffham",day:"Wednesday",prefixes:["PE37"]},{name:"Ely",day:"Thursday",prefixes:["CB6","CB7"]},{name:"Wisbech",day:"Friday",prefixes:["PE13","PE14"]}];
+var ZONES=[{name:"Downham Market",day:"Sunday, 3pm – 6pm",prefixes:["PE38"]},{name:"King’s Lynn",day:"Sunday, 3pm – 6pm",prefixes:["PE30","PE31","PE32","PE33","PE34"]},{name:"Swaffham",day:"Sunday, 3pm – 6pm",prefixes:["PE37"]},{name:"Ely",day:"Sunday, 3pm – 6pm",prefixes:["CB6","CB7"]},{name:"Wisbech",day:"Sunday, 3pm – 6pm",prefixes:["PE13","PE14"]}];
 var PAGES=["home","how-it-works","what-we-sharpen","prices","pickup-areas","maintenance-guide","contact","privacy"];
 var TITLES={home:"Home","how-it-works":"How It Works","what-we-sharpen":"What We Sharpen",prices:"Prices","pickup-areas":"Pickup Areas","maintenance-guide":"Maintenance Guide",contact:"Contact & Book Pickup",privacy:"Privacy Policy"};
 var $=function(i){return document.getElementById(i)};
