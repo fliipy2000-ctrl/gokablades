@@ -515,7 +515,7 @@ var fin=function(){clearTimeout(tmo);btn.disabled=false;btn.textContent=btxt};
 fetch("/api/book",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined})
 .then(function(r){return r.json().then(function(j){return{ok:r.ok&&j&&j.ok===true,j:j}})})
 .then(function(x){fin();if(x.ok&&x.j.invoice){o.hidden=true;o.innerHTML="";
-$("bkdone").innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your pickup request has been received and your invoice <b>'+esc(x.j.invoice)+'</b> (total \u00a3'+esc(x.j.total)+') has been emailed to '+esc(g("e"))+'. A copy has also gone to us. Please check your spam folder if you can\u2019t see it.<p style="margin:10px 0 0;color:var(--mute);font-size:.85rem">Prefer to talk? Call 07463 744999.</p>';
+$("bkdone").innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your invoice <b>'+esc(x.j.invoice)+'</b> (\u00a3'+esc(x.j.total)+') has been emailed to '+esc(g("e"))+'. Check your spam folder if you can\u2019t see it.<p style="margin:10px 0 0">We\u2019ll also email you when our driver is 10 minutes away from your pickup.</p>';
 $("bk").reset();["k","same"].forEach(function(i){$(i).dispatchEvent(new Event(i==="same"?"change":"input",{bubbles:true}))});location.hash="booking-confirmed"}else{showMail()}})
 .catch(function(){fin();showMail()});});
 </script>
