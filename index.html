@@ -515,7 +515,7 @@ var fin=function(){clearTimeout(tmo);btn.disabled=false;btn.textContent=btxt};
 fetch("/api/book",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined})
 .then(function(r){return r.json().then(function(j){return{ok:r.ok&&j&&j.ok===true,j:j}})})
 .then(function(x){fin();if(x.ok&&x.j.invoice){o.hidden=true;o.innerHTML="";
-$("bkdone").innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your invoice <b>'+esc(x.j.invoice)+'</b> (\u00a3'+esc(x.j.total)+') has been emailed to '+esc(g("e"))+'. Check your spam folder if you can\u2019t see it.<p style="margin:16px 0 0;padding:12px 14px;border-left:4px solid var(--gold);background:rgba(247,230,49,.12);border-radius:8px;font-weight:700;font-size:1.05rem">\u2709 We\u2019ll also email you when our driver is <span style="color:var(--gold)">10 minutes away</span> from your pickup.</p>';
+$("bkdone").innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your invoice <b>'+esc(x.j.invoice)+'</b> (\u00a3'+esc(x.j.total)+') has been emailed to '+esc(g("e"))+'.<p style="margin:16px 0 0;padding:12px 14px;border-left:4px solid var(--gold);background:rgba(247,230,49,.12);border-radius:8px;font-weight:700;font-size:1.05rem">\u2709 We\u2019ll also email you when our driver is <span style="color:var(--gold)">10 minutes away</span> from your pickup.</p><p style="margin:12px 0 0">Check your spam folder if you can\u2019t see our emails.</p>';
 $("bk").reset();["k","same"].forEach(function(i){$(i).dispatchEvent(new Event(i==="same"?"change":"input",{bubbles:true}))});location.hash="booking-confirmed"}else{showMail()}})
 .catch(function(){fin();showMail()});});
 </script>
