@@ -14,7 +14,7 @@
 // Driver page (/driver) - "10 minutes away" email + text to the customer:
 //   DRIVER_PASSCODE - passcode the driver types to open /driver (secret)
 //   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN (secret), TWILIO_FROM - optional, for the text message
-//   ORS_API_KEY     - OpenRouteService key (secret) for real drive times in auto alerts; without it a rough estimate is used
+//   ORS_API_KEY     - OpenRouteService (api.heigit.org) key (secret) for real drive times in auto alerts; without it a rough estimate is used
 //   AUTO_MINUTES    - optional, how many minutes away triggers the alert (default 10)
 
 const json = (obj, status = 200) =>

@@ -135,14 +135,14 @@ const km = (a, b) => {
 async function driveMinutes(env, from, to) {
   if (env.ORS_API_KEY) {
     try {
-      const r = await fetch("https://api.openrouteservice.org/v2/matrix/driving-car", {
+      const r = await fetch("https://api.heigit.org/openrouteservice/v2/directions/driving-car", {
         method: "POST",
         headers: { authorization: env.ORS_API_KEY, "content-type": "application/json" },
-        body: JSON.stringify({ locations: [[from.lon, from.lat], [to.lon, to.lat]], sources: [0], destinations: [1], metrics: ["duration"] }),
+        body: JSON.stringify({ coordinates: [[from.lon, from.lat], [to.lon, to.lat]] }),
       });
       if (r.ok) {
         const j = await r.json();
-        const sec = j && j.durations && j.durations[0] && j.durations[0][0];
+        const sec = j && j.routes && j.routes[0] && j.routes[0].summary && j.routes[0].summary.duration;
         if (typeof sec === "number") return { min: sec / 60, source: "route" };
       }
     } catch {}
