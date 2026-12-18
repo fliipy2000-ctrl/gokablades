@@ -19,16 +19,18 @@ button.arm{background:#fff}button:disabled{background:#333;color:#aaa;cursor:def
 input{font:inherit;width:100%;padding:14px;border-radius:10px;border:1px solid #444;background:#111;color:#fff}
 .msg{color:#ff8a8a;margin-top:8px}.ok{color:#8be28b}.note{color:#bbb;font-size:.9rem}
 a{color:#F7E631}
+#auto{position:sticky;top:0;z-index:10;background:#141414;border:2px solid #F7E631;box-shadow:0 10px 18px rgba(0,0,0,.7);margin-top:0}
+#auto .arow{display:flex;gap:10px}#auto .arow button{margin-top:10px}#auto button[hidden]{display:none}
 </style></head><body>
 <header><img src="/logo.png" alt="Goka Blades"><b>Driver</b></header>
 <main>
 <div id="login"><h2>Enter passcode</h2><input id="pw" type="password" autocomplete="current-password" placeholder="Driver passcode"><button id="go">Open</button><div class="msg" id="lmsg"></div></div>
 <div id="app" hidden>
-<div class="note" id="smsnote"></div>
 <div class="card" id="auto"><div class="nm">Auto alerts</div>
-<div class="mt">Start this when you set off. We email the next customer automatically when you are about 10 minutes away. Keep this screen open. Your location is only used for this and is not stored.</div>
-<div id="astat" class="ad" style="margin-top:10px"></div>
-<button id="a-pk">Start: pickups</button><button id="a-dp">Start: drop offs</button><button id="a-stop" class="arm" hidden>Stop auto alerts</button></div>
+<div id="astat" class="mt">Tap Start when you set off. Keep this screen open. Your location is not stored.</div>
+<div class="arow"><button id="a-pk">Start: pickups</button><button id="a-dp">Start: drop offs</button></div>
+<button id="a-stop" class="arm" hidden>Stop auto alerts</button></div>
+<div class="note" id="smsnote"></div>
 
 <h2>Pickups (Sunday)</h2><div id="pk"></div><div id="pkl"></div>
 <h2>Drop offs (Monday)</h2><div id="dp"></div><div id="dpl"></div>
