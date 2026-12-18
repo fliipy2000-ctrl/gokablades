@@ -96,6 +96,7 @@ footer{background:#111;color:#bbb;padding:8px 0 4px;font-size:.9rem}footer .logo
 footer .grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}footer h3{color:#fff;font-size:.95rem}
 footer a{display:block;text-decoration:none;padding:1px 0}footer a:hover{color:var(--gold)}
 footer{overflow:hidden}.fine{position:relative;margin-top:6px;padding-top:6px;font-size:.78rem;text-align:center}.fine::before{content:"";position:absolute;top:0;left:50%;width:100vw;height:1px;background:#333;transform:translateX(-50%)}
+.nx{list-style:none;margin:0;padding:0;counter-reset:n}.nx li{counter-increment:n;display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.nx li:last-child{border-bottom:0}.nx li::before{content:counter(n);flex:none;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#1A1A1A;display:grid;place-items:center;font:800 .95rem Montserrat,sans-serif}.nxl{margin:8px 0 0;padding-left:20px}.nxl li{margin:6px 0}#nxt{padding-top:10px;padding-bottom:10px}
 .seal{display:inline-flex;align-items:center;gap:12px;border:2px solid var(--gold);border-radius:var(--r);padding:12px 18px;font-weight:700}
 .seal b{width:38px;height:38px;border-radius:50%;background:var(--gold);color:#1A1A1A;display:grid;place-items:center}
 .vid{position:relative;background:#000;line-height:0}.vid video{display:block;width:100%;height:clamp(180px,30vw,360px);object-fit:cover}
@@ -312,6 +313,21 @@ footer a{justify-content:center}
 <input id="bkhp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><p></p><button class="btn" type="submit">Send Pickup Request</button></form>
 <div class="res" id="bkout" hidden aria-live="polite"></div></div></div>
 <div>
+<h2>What Happens Next</h2>
+<div class="card" id="nxt"><ol class="nx">
+<li><b>Send your request.</b> We email your invoice straight away.</li>
+<li><b>We collect on Sunday.</b> Pickup is 3pm – 6pm from your door.</li>
+<li><b>We sharpen your knives.</b> Each blade is sharpened with care.</li>
+<li><b>Drop off on Monday.</b> We return them between 3pm and 7pm.</li>
+<li><b>Pay on the day.</b> Cash or card when your knives are returned.</li></ol></div>
+<div class="card" style="margin-top:18px"><h3>Before We Arrive</h3><ul class="nxl">
+<li>Wrap each blade individually with the edge covered</li>
+<li>Use a knife roll, sturdy box or edge guards</li>
+<li>Never leave blades loose in a bag</li>
+<li>Label the package with your name</li></ul></div>
+<div class="card" style="margin-top:18px"><h3>Questions?</h3>
+<p>Call <a href="tel:07463744999"><b>07463 744999</b></a> or email <a href="mailto:info@gokablades.com"><b>info@gokablades.com</b></a>.</p>
+<p>Not sure we cover your area? <a href="#pickup-areas"><b>Check your postcode →</b></a></p></div>
 </div>
 </div></section></div>
 <div class="page" id="pg-privacy" hidden>
