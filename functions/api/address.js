@@ -59,6 +59,10 @@ export async function onRequestGet({ request, env }) {
   if (!r.ok) return json({ ok: false, error: "unavailable" }, 502);
   let data;
   try { data = await r.json(); } catch { return json({ ok: false, error: "unavailable" }, 502); }
+  if (url.searchParams.get("raw") && env.DRIVER_PASSCODE && request.headers.get("x-passcode") === env.DRIVER_PASSCODE) {
+    const first = (Array.isArray(data) ? data : data.results || data.addresses || data.data || [])[0];
+    return json({ ok: true, keys: Object.keys(data || {}), first });
+  }
   const addresses = addressesFrom(data, postcode);
   if (!addresses.length) return json({ ok: false, error: "not_found" }, 404);
   return json({ ok: true, postcode, addresses });
