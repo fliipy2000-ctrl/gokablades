@@ -483,7 +483,7 @@ out.innerHTML=hit?"<b>Good news!</b> "+v+" is in "+hit.name+". Collection day: "
 "Thanks. We’ll confirm coverage for <b>"+v+'</b> when you get in touch. <a href="#contact"><b>Request a pickup →</b></a> or call <a href="tel:07463744999">07463 744999</a>.'});
 
 /* is a postcode inside the pickup area? Same lists as the postcode checker (DIST and ZONES) */
-function inArea(v){var m=String(v).match(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i);if(!m)return false;var o=m[0].toUpperCase().replace(/\s/g,"").slice(0,-3);return !!(DIST[o]||ZONES.some(function(z){return z.prefixes.indexOf(o)>=0}))}
+function inArea(v){var m=String(v).match(/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i);if(!m)return false;var o=m[0].toUpperCase().replace(/\s/g,"").slice(0,-3);try{return !!(window.DIST[o]||ZONES.some(function(z){return z.prefixes.indexOf(o)>=0}))}catch(e){return true}}
 var NOAREA="Sorry, we can\u2019t pick up from that address yet. We currently collect in and around Peterborough. Call 07463 744999 or email info@gokablades.com and we\u2019ll see what we can do.";
 /* Booking form */
 (function(){var k=$("k");function st(d){var n=parseInt(k.value,10)||0;n=Math.max(1,n+d);k.value=n;k.dispatchEvent(new Event("input",{bubbles:true}))}$("kup").onclick=function(){st(1)};$("kdn").onclick=function(){st(-1)};function h(){var x=k.offsetHeight;if(x)document.querySelector(".stp").style.setProperty("--kh",(x-2)+"px")}h();addEventListener("resize",h);addEventListener("hashchange",function(){setTimeout(h,50)})})();
@@ -529,7 +529,7 @@ $("bk").reset();["k","same"].forEach(function(i){$(i).dispatchEvent(new Event(i=
 (function(){
 var C={lat:52.585,lon:-0.24},S=12.5,CX=300,CY=300,NS="http://www.w3.org/2000/svg";
 var TOWNS=[["Yaxley",52.516,-0.263,"PE7"],["Whittlesey",52.559,-0.126,"PE7"],["Thorney",52.62,-0.10,"PE6"],["Market Deeping",52.678,-0.321,"PE6"],["Crowland",52.676,-0.164,"PE6"],["Wansford",52.566,-0.462,"PE8"],["Stamford",52.651,-0.484,"PE9"],["Oundle",52.480,-0.469,"PE8"],["Sawtry",52.43,-0.28,"PE28"],["Ramsey",52.447,-0.105,"PE26"],["Bourne",52.768,-0.377,"PE10"],["Spalding",52.787,-0.152,"PE11"],["March",52.552,0.089,"PE15"],["Chatteris",52.456,0.054,"PE16"],["Warboys",52.40,-0.09,"PE28"],["Huntingdon",52.331,-0.186,"PE29"],["St Ives",52.325,-0.077,"PE27"],["Wisbech",52.667,0.160,"PE13"]];
-var DIST={PE1:"Peterborough",PE2:"Peterborough",PE3:"Peterborough",PE4:"Peterborough",PE6:"Market Deeping, Crowland, Thorney",PE7:"Whittlesey, Yaxley",PE8:"Oundle, Wansford",PE9:"Stamford",PE10:"Bourne",PE11:"Spalding",PE13:"Wisbech",PE15:"March",PE16:"Chatteris",PE26:"Ramsey",PE27:"St Ives",PE28:"Sawtry, Warboys, Huntingdon area",PE29:"Huntingdon"};
+window.DIST={PE1:"Peterborough",PE2:"Peterborough",PE3:"Peterborough",PE4:"Peterborough",PE6:"Market Deeping, Crowland, Thorney",PE7:"Whittlesey, Yaxley",PE8:"Oundle, Wansford",PE9:"Stamford",PE10:"Bourne",PE11:"Spalding",PE13:"Wisbech",PE15:"March",PE16:"Chatteris",PE26:"Ramsey",PE27:"St Ives",PE28:"Sawtry, Warboys, Huntingdon area",PE29:"Huntingdon"};
 function dist(la,lo){var R=3958.8,r=Math.PI/180,a=Math.sin((la-C.lat)*r/2)*Math.sin((la-C.lat)*r/2)+Math.cos(C.lat*r)*Math.cos(la*r)*Math.sin((lo-C.lon)*r/2)*Math.sin((lo-C.lon)*r/2);return 2*R*Math.asin(Math.sqrt(a))}
 function xy(la,lo){return[CX+(lo-C.lon)*Math.cos(C.lat*Math.PI/180)*69.17*S,CY-(la-C.lat)*69.0*S]}
 var svg=document.getElementById("pmap");if(!svg)return;
