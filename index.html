@@ -65,7 +65,7 @@ summary{cursor:pointer;font-weight:600;padding:14px 0}details p{color:var(--mute
 .tbc{display:inline-block;background:var(--soft);border:1px dashed var(--mute);color:var(--mute);border-radius:6px;padding:3px 10px;font-size:.85rem}
 ul.t{padding-left:1.1em}ul.t li{margin-bottom:.45em}
 label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 5px}
-.pdopts{flex-wrap:wrap;gap:6px 28px}fieldset.pay,fieldset.pickd{border:0;padding:0;margin:0 0 6px}fieldset.pay legend,fieldset.pickd legend{padding:0;margin:14px 0 8px;font-weight:600}#bk label[for]:not(.chk):not([for="m"])::after,#bk fieldset.pay legend::after,#bk fieldset.pickd legend::after{content:" *";color:#ff3b30;font-weight:800}
+.pdopts{flex-wrap:wrap;gap:6px 28px}fieldset.pay,fieldset.pickd{border:0;padding:0;margin:0 0 6px}fieldset.pay legend,fieldset.pickd legend{padding:0;margin:14px 0 8px;font-weight:600}#bk label[for]:not(.chk):not([for="m"]):not([for="apc"])::after,#bk fieldset.pay legend::after,#bk fieldset.pickd legend::after{content:" *";color:#ff3b30;font-weight:800}
 .qest{margin:2px 0 14px;padding:12px 14px;border:1px solid var(--gold);border-radius:8px;background:rgba(247,230,49,.08)}.qrate{font-size:.85rem;color:var(--mute)}.qrate b{color:var(--gold)}.qtot{margin-top:6px;font-size:1.1rem;font-weight:700}.qtot b{color:var(--gold);font-size:1.4rem;font-family:Montserrat,sans-serif}.qline{margin-top:2px;font-size:.85rem;color:var(--mute)}
 .pdh{font-size:clamp(1.4rem,3vw,1.9rem);color:var(--gold);text-transform:uppercase;letter-spacing:.04em}.pdays{gap:30px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:670px){.pdays{grid-template-columns:1fr}}.pdays .card{padding:16px 20px;border:2px solid var(--gold);background:linear-gradient(180deg,rgba(247,230,49,.12),#141414 65%);box-shadow:0 10px 30px rgba(247,230,49,.10)}.pdays .card h3{font-size:1.1rem;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}.pdays .card p{font-size:.95rem;margin:4px 0}.pl{color:var(--gold);font-weight:700}
 .numwrap{position:relative}#k,#q-n{padding-right:64px;-moz-appearance:textfield}#k::-webkit-outer-spin-button,#k::-webkit-inner-spin-button,#q-n::-webkit-outer-spin-button,#q-n::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.stp{position:absolute;top:1px;right:1px;width:54px;height:var(--kh,48px);display:flex;flex-direction:column;border-left:1px solid var(--line);border-radius:0 8px 8px 0;overflow:hidden}.stp button{flex:1;border:0;background:#1f1f1f;color:var(--gold);font-size:1rem;line-height:1;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:grid;place-items:center}.stp svg{display:block}.stp button+button{border-top:1px solid var(--line)}.stp button:hover,.stp button:active{background:var(--gold);color:#1A1A1A}
@@ -78,6 +78,7 @@ label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 5px}
 @media(max-width:600px){.invg{grid-template-columns:1fr}}
 .art{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:16px}
 .payopts{display:flex;gap:28px}.paynote{display:flex;align-items:center;gap:8px;margin:6px 0 10px;padding:9px 12px;background:rgba(247,230,49,.12);border-left:4px solid var(--gold);border-right:4px solid var(--gold);border-radius:6px;color:var(--gold);font-size:.88rem;font-weight:700}.payopts label.chk{margin:0 0 6px}
+.pcrow{display:flex;gap:10px}.pcrow input{flex:1;min-width:0;text-transform:uppercase}.pcrow .btn{width:auto;margin:0;padding:0 18px;white-space:nowrap}#alist{margin:10px 0 6px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}#alist button{display:block;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font:inherit;cursor:pointer}#alist button:last-child{border-bottom:0}#alist button:hover,#alist button:focus{background:rgba(247,230,49,.14);outline:0}#alist .ah{padding:9px 14px;color:var(--gold);font-weight:700;font-size:.85rem;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}.ahint{color:var(--mute);font-size:.85rem;margin:4px 0 8px}
 label.chk{display:flex;align-items:center;gap:10px;margin:4px 0 14px;cursor:pointer;font-weight:500}label.chk input{width:20px;height:20px;padding:0;flex:none;accent-color:var(--gold)}
 input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
 input:focus,select:focus,textarea:focus,summary:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -302,7 +303,8 @@ footer a{justify-content:center}
 <label for="n">Full name</label><input id="n" autocomplete="name"><div class="err"></div>
 <label for="e">Email</label><input id="e" type="email" autocomplete="email"><div class="err"></div>
 <label for="p">Phone</label><input id="p" type="tel" autocomplete="tel"><div class="err"></div>
-<label for="a">Pickup address (incl. postcode)</label><textarea id="a" rows="3" autocomplete="street-address"></textarea><div class="err"></div>
+<label for="apc">Pickup postcode</label><div class="pcrow"><input id="apc" autocomplete="postal-code" placeholder="e.g. PE1 3BA" maxlength="9"><button type="button" class="btn" id="afind">Find my address</button></div><div class="err" id="apcerr" aria-live="polite"></div><div id="alist" hidden role="listbox" aria-label="Choose your address"></div>
+<label for="a">Pickup address (incl. postcode)</label><textarea id="a" rows="3" autocomplete="street-address" placeholder="Choose your address from the list above, or type it here"></textarea><div class="err"></div>
 <label class="chk" for="same"><input type="checkbox" id="same"> Delivery address is the same as pickup address</label>
 <div id="dwrap"><label for="d">Delivery address (incl. postcode)</label><textarea id="d" rows="3"></textarea><div class="err"></div></div>
 <label for="k">Number of knives</label><div class="numwrap"><input id="k" type="number" min="1" inputmode="numeric"><div class="err"></div><div class="stp"><button type="button" id="kup" aria-label="Increase number of knives"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="kdn" aria-label="Decrease number of knives"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
@@ -346,6 +348,7 @@ footer a{justify-content:center}
 <li><b>Booking details you give us:</b> your full name, email address, telephone number, pickup address, delivery address, number of knives, preferred pickup day, preferred method of payment (cash or card) and any notes you choose to add.</li>
 <li><b>Invoice and booking records:</b> the invoice we prepare for your booking, including its number, date, items and total.</li>
 <li><b>Messages:</b> anything you send us by email, telephone or text message.</li>
+<li><b>Address finder:</b> when you press “Find my address” on the booking form, the postcode you type is sent through our server to our UK address-lookup provider (GoAddress) to list the addresses at that postcode. We do not store the postcode from this search.</li>
 <li><b>Postcode checks:</b> the postcode checker on this website runs in your browser. The postcode you type is not sent to us or stored by us.</li>
 </ul>
 <p>We do not ask for, and you should not send us, card numbers, bank details or any special category data (such as health information). If you pay by card, the payment is taken on the day of drop-off and we do not store your card details on this website.</p>
@@ -545,6 +548,25 @@ TOWNS.forEach(function(n){var p=xy(n[1],n[2]),right=!(n[0]==="Market Deeping"||n
 var g=el("g",{"class":"town",tabindex:0,role:"button","aria-label":n[0]+", about "+Math.round(dist(n[1],n[2]))+" miles"});
 el("circle",{cx:p[0],cy:p[1],r:7},g);var tx=el("text",{x:p[0]+(right?12:-12),y:p[1]+4,"text-anchor":right?"start":"end"},g);tx.textContent=n[0];
 g.addEventListener("click",function(){select(n)});g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n)}});nodes[n[0]]=g});
+/* pickup address finder */
+(function(){var inp=$("apc"),btn=$("afind"),er=$("apcerr"),box=$("alist"),ta=$("a");if(!inp||!btn)return;
+var RE=/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/;
+function say(t){er.textContent=t||""}
+function pick(a){ta.value=a.replace(/, /g,",\n").replace(/,\n(?=[^,\n]*$)/,", ");ta.dispatchEvent(new Event("input",{bubbles:true}));box.hidden=true;say("");ta.focus()}
+function find(){var v=inp.value.trim();box.hidden=true;
+ if(!RE.test(v)){say("Please enter a valid UK postcode, like PE1 3BA.");return}
+ btn.disabled=true;btn.textContent="Searching...";say("");
+ fetch("/api/address?postcode="+encodeURIComponent(v),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+  btn.disabled=false;btn.textContent="Find my address";
+  if(!j.ok){say(j.error==="not_found"?"We couldn\u2019t find addresses for that postcode. Please type your address below.":"Address search isn\u2019t available right now. Please type your address below.");return}
+  inp.value=j.postcode;
+  box.innerHTML='<div class="ah">'+j.addresses.length+' addresses found. Tap yours:</div>'+j.addresses.map(function(a,i){return '<button type="button" role="option" data-i="'+i+'">'+esc(a)+'</button>'}).join("");
+  box.hidden=false;box._a=j.addresses;
+ }).catch(function(){btn.disabled=false;btn.textContent="Find my address";say("Address search isn\u2019t available right now. Please type your address below.")});
+}
+btn.onclick=find;inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();find()}});
+box.addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(b)pick(box._a[+b.dataset.i])});
+})();
 /* postcode checker */
 var f=document.getElementById("pc2form"),inp=document.getElementById("pc2"),er=document.getElementById("pc2err"),out=document.getElementById("pc2out");
 f.addEventListener("submit",function(e){e.preventDefault();var v=inp.value.toUpperCase().replace(/\s+/g,"");var m=/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})?$/.exec(v);
