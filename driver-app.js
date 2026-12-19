@@ -1,0 +1,70 @@
+(function(){
+var MODE=document.body.getAttribute("data-mode")==="dropoff"?"dropoff":"pickup";
+var pass=""; try{pass=sessionStorage.getItem("gb_driver")||""}catch(e){}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function api(method,body){return fetch("/api/driver",{method:method,headers:{"x-passcode":pass,"content-type":"application/json"},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
+function tm(t){return new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
+function render(id,list,kind){
+ var el=$(id); if(!list.length){el.innerHTML='<div class="card note">No stops yet.</div>';return}
+ el.innerHTML=list.map(function(s,i){
+  return '<div class="card'+(s.sentAt?' done':'')+'"><div class="nm"><span class="n">'+(i+1)+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt">'+esc(s.knives)+' knives &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div>'+
+  (s.sentAt?'<button disabled>Sent at '+tm(s.sentAt)+'</button>':'<button data-k="'+kind+'" data-i="'+esc(s.id)+'">10 mins away</button>')+'</div>'});
+}
+function links(id,ls){ $(id).innerHTML=ls.map(function(l,i){return '<a class="btn map" target="_blank" rel="noopener" href="'+esc(l)+'">Open route in Google Maps'+(ls.length>1?' (part '+(i+1)+')':'')+'</a>'}).join("")}
+function load(){
+ return api("GET").then(function(j){
+  if(j._s===401){try{sessionStorage.removeItem("gb_driver")}catch(e){}; $("app").hidden=true;$("login").hidden=false;$("lmsg").textContent="Wrong passcode.";return}
+  if(!j.ok){$("login").hidden=true;$("app").hidden=false;$("lst").innerHTML='<div class="card msg">Driver page is not set up yet.</div>';return}
+  $("login").hidden=true;$("app").hidden=false;
+  $("smsnote").textContent=j.smsReady?"Customers get an email and a text.":"Customers get an email. Text messages are not set up yet.";
+  render("lst",MODE==="pickup"?j.pickups:j.dropoffs,MODE);links("lnk",MODE==="pickup"?j.pickupLinks:j.dropoffLinks);
+ }).catch(function(){$("lmsg").textContent="Could not load. Check your connection."});
+}
+$("go").onclick=function(){pass=$("pw").value;try{sessionStorage.setItem("gb_driver",pass)}catch(e){}load()};
+$("pw").onkeydown=function(e){if(e.key==="Enter")$("go").click()};
+$("rf").onclick=load;
+document.addEventListener("click",function(e){
+ var b=e.target.closest("button[data-k]"); if(!b)return;
+ if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again to send";setTimeout(function(){if(b.isConnected&&!b.disabled){b.classList.remove("arm");b.textContent="10 mins away"}},4000);return}
+ b.disabled=true;b.textContent="Sending...";
+ api("POST",{kind:b.dataset.k,id:b.dataset.i}).then(function(j){
+  if(j.ok){b.textContent="Sent at "+tm(j.sentAt)+(j.sms==="failed"?" (text failed)":"");b.classList.remove("arm");b.closest(".card").classList.add("done")}
+  else{b.disabled=false;b.classList.remove("arm");b.textContent="Failed - tap to try again"}
+ }).catch(function(){b.disabled=false;b.classList.remove("arm");b.textContent="Failed - tap to try again"});
+});
+
+var watchId=null,wake=null,lastPost=0,akind="",pos=null,tick=null;
+function astat(t,c){var e=$("astat");e.textContent=t;e.className="ad "+(c||"")}
+function setAuto(on){$("a-start").hidden=on;$("a-stop").hidden=!on}
+function track(){
+ if(!pos||!akind)return;
+ api("POST",{action:"track",kind:akind,lat:pos.latitude,lon:pos.longitude}).then(function(j){
+  if(!j.ok){astat("Could not check your position. Retrying...","msg");return}
+  if(j.done){astat("All "+(akind==="pickup"?"pickups":"drop offs")+" have been alerted. You can stop auto alerts.","ok");return}
+  var n=j.next;
+  if(j.sent){astat("Alert sent to "+j.sent.name+".","ok");load()}
+  else if(n&&n.etaMin!==null)astat("Next: "+n.name+" - about "+n.etaMin+" min away"+(n.source==="estimate"?" (rough estimate)":""))
+  else astat("Next: "+(n?n.name:"")+" - address could not be placed, use the button.","msg");
+ }).catch(function(){astat("No connection. Retrying...","msg")});
+}
+function startAuto(kind){
+ if(!navigator.geolocation){astat("This phone does not support location.","msg");return}
+ akind=kind;astat("Waiting for your location...");setAuto(true);
+ watchId=navigator.geolocation.watchPosition(function(p){pos=p.coords;var now=Date.now();if(now-lastPost>20000){lastPost=now;track()}},
+  function(e){astat(e.code===1?"Location is blocked. Allow location for this site and try again.":"Could not get your location.","msg");stopAuto(true)},
+  {enableHighAccuracy:true,maximumAge:10000,timeout:30000});
+ tick=setInterval(function(){if(pos&&Date.now()-lastPost>25000){lastPost=Date.now();track()}},5000);
+ if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(l){wake=l}).catch(function(){})}
+}
+function stopAuto(keepMsg){
+ if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
+ if(tick){clearInterval(tick);tick=null}
+ if(wake){try{wake.release()}catch(e){}wake=null}
+ akind="";pos=null;setAuto(false);if(!keepMsg)astat("Auto alerts stopped.");
+}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&akind&&navigator.wakeLock&&!wake){navigator.wakeLock.request("screen").then(function(l){wake=l}).catch(function(){})}});
+$("a-start").onclick=function(){startAuto(MODE)};
+$("a-stop").onclick=function(){stopAuto()};
+if(pass)load();
+})();

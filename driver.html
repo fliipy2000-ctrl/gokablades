@@ -2,7 +2,7 @@
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Driver | Goka Blades</title>
+<title>Pickups | Goka Blades</title>
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font:16px/1.45 Inter,Arial,sans-serif}
@@ -19,92 +19,22 @@ button.arm{background:#fff}button:disabled{background:#333;color:#aaa;cursor:def
 input{font:inherit;width:100%;padding:14px;border-radius:10px;border:1px solid #444;background:#111;color:#fff}
 .msg{color:#ff8a8a;margin-top:8px}.ok{color:#8be28b}.note{color:#bbb;font-size:.9rem}
 a{color:#F7E631}
+.tabs{display:flex;gap:10px;margin:0 0 6px}.tabs a{flex:1;text-align:center;padding:12px;border-radius:10px;border:2px solid #F7E631;color:#F7E631;text-decoration:none;font-weight:800}.tabs a.on{background:#F7E631;color:#000}
 #auto{position:sticky;top:0;z-index:10;background:#141414;border:2px solid #F7E631;box-shadow:0 10px 18px rgba(0,0,0,.7);margin-top:0}
 #auto .arow{display:flex;gap:10px}#auto .arow button{margin-top:10px}#auto button[hidden]{display:none}
 </style></head><body>
+<body data-mode="pickup">
 <header><img src="/logo.png" alt="Goka Blades"><b>Driver</b></header>
 <main>
+<div class="tabs"><a href="/driver" class="on">Pickups</a><a href="/dropoff">Drop offs</a></div>
 <div id="login"><h2>Enter passcode</h2><input id="pw" type="password" autocomplete="current-password" placeholder="Driver passcode"><button id="go">Open</button><div class="msg" id="lmsg"></div></div>
 <div id="app" hidden>
-<div class="card" id="auto"><div class="nm">Auto alerts</div>
+<div class="card" id="auto"><div class="nm">Auto alerts: pickups</div>
 <div id="astat" class="mt">Tap Start when you set off. Keep this screen open. Your location is not stored.</div>
-<div class="arow"><button id="a-pk">Start: pickups</button><button id="a-dp">Start: drop offs</button></div>
+<button id="a-start">Start auto alerts</button>
 <button id="a-stop" class="arm" hidden>Stop auto alerts</button></div>
 <div class="note" id="smsnote"></div>
-
-<h2>Pickups (Sunday)</h2><div id="pk"></div><div id="pkl"></div>
-<h2>Drop offs (Monday)</h2><div id="dp"></div><div id="dpl"></div>
+<h2>Pickups (Sunday)</h2><div id="lst"></div><div id="lnk"></div>
 <button id="rf" class="arm" style="margin-top:24px">Refresh list</button>
 </div></main>
-<script>
-(function(){
-var pass=""; try{pass=sessionStorage.getItem("gb_driver")||""}catch(e){}
-function $(i){return document.getElementById(i)}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function api(method,body){return fetch("/api/driver",{method:method,headers:{"x-passcode":pass,"content-type":"application/json"},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
-function tm(t){return new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
-function render(id,list,kind){
- var el=$(id); if(!list.length){el.innerHTML='<div class="card note">No stops yet.</div>';return}
- el.innerHTML=list.map(function(s,i){
-  return '<div class="card'+(s.sentAt?' done':'')+'"><div class="nm"><span class="n">'+(i+1)+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt">'+esc(s.knives)+' knives &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div>'+
-  (s.sentAt?'<button disabled>Sent at '+tm(s.sentAt)+'</button>':'<button data-k="'+kind+'" data-i="'+esc(s.id)+'">10 mins away</button>')+'</div>'});
-}
-function links(id,ls){ $(id).innerHTML=ls.map(function(l,i){return '<a class="btn map" target="_blank" rel="noopener" href="'+esc(l)+'">Open route in Google Maps'+(ls.length>1?' (part '+(i+1)+')':'')+'</a>'}).join("")}
-function load(){
- return api("GET").then(function(j){
-  if(j._s===401){try{sessionStorage.removeItem("gb_driver")}catch(e){}; $("app").hidden=true;$("login").hidden=false;$("lmsg").textContent="Wrong passcode.";return}
-  if(!j.ok){$("login").hidden=true;$("app").hidden=false;$("pk").innerHTML='<div class="card msg">Driver page is not set up yet.</div>';return}
-  $("login").hidden=true;$("app").hidden=false;
-  $("smsnote").textContent=j.smsReady?"Customers get an email and a text.":"Customers get an email. Text messages are not set up yet.";
-  render("pk",j.pickups,"pickup");render("dp",j.dropoffs,"dropoff");links("pkl",j.pickupLinks);links("dpl",j.dropoffLinks);
- }).catch(function(){$("lmsg").textContent="Could not load. Check your connection."});
-}
-$("go").onclick=function(){pass=$("pw").value;try{sessionStorage.setItem("gb_driver",pass)}catch(e){}load()};
-$("pw").onkeydown=function(e){if(e.key==="Enter")$("go").click()};
-$("rf").onclick=load;
-document.addEventListener("click",function(e){
- var b=e.target.closest("button[data-k]"); if(!b)return;
- if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again to send";setTimeout(function(){if(b.isConnected&&!b.disabled){b.classList.remove("arm");b.textContent="10 mins away"}},4000);return}
- b.disabled=true;b.textContent="Sending...";
- api("POST",{kind:b.dataset.k,id:b.dataset.i}).then(function(j){
-  if(j.ok){b.textContent="Sent at "+tm(j.sentAt)+(j.sms==="failed"?" (text failed)":"");b.classList.remove("arm");b.closest(".card").classList.add("done")}
-  else{b.disabled=false;b.classList.remove("arm");b.textContent="Failed - tap to try again"}
- }).catch(function(){b.disabled=false;b.classList.remove("arm");b.textContent="Failed - tap to try again"});
-});
-
-var watchId=null,wake=null,lastPost=0,akind="",pos=null,tick=null;
-function astat(t,c){var e=$("astat");e.textContent=t;e.className="ad "+(c||"")}
-function setAuto(on){$("a-pk").hidden=on;$("a-dp").hidden=on;$("a-stop").hidden=!on}
-function track(){
- if(!pos||!akind)return;
- api("POST",{action:"track",kind:akind,lat:pos.latitude,lon:pos.longitude}).then(function(j){
-  if(!j.ok){astat("Could not check your position. Retrying...","msg");return}
-  if(j.done){astat("All "+(akind==="pickup"?"pickups":"drop offs")+" have been alerted. You can stop auto alerts.","ok");return}
-  var n=j.next;
-  if(j.sent){astat("Alert sent to "+j.sent.name+".","ok");load()}
-  else if(n&&n.etaMin!==null)astat("Next: "+n.name+" - about "+n.etaMin+" min away"+(n.source==="estimate"?" (rough estimate)":""))
-  else astat("Next: "+(n?n.name:"")+" - address could not be placed, use the button.","msg");
- }).catch(function(){astat("No connection. Retrying...","msg")});
-}
-function startAuto(kind){
- if(!navigator.geolocation){astat("This phone does not support location.","msg");return}
- akind=kind;astat("Waiting for your location...");setAuto(true);
- watchId=navigator.geolocation.watchPosition(function(p){pos=p.coords;var now=Date.now();if(now-lastPost>20000){lastPost=now;track()}},
-  function(e){astat(e.code===1?"Location is blocked. Allow location for this site and try again.":"Could not get your location.","msg");stopAuto(true)},
-  {enableHighAccuracy:true,maximumAge:10000,timeout:30000});
- tick=setInterval(function(){if(pos&&Date.now()-lastPost>25000){lastPost=Date.now();track()}},5000);
- if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(l){wake=l}).catch(function(){})}
-}
-function stopAuto(keepMsg){
- if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}
- if(tick){clearInterval(tick);tick=null}
- if(wake){try{wake.release()}catch(e){}wake=null}
- akind="";pos=null;setAuto(false);if(!keepMsg)astat("Auto alerts stopped.");
-}
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&akind&&navigator.wakeLock&&!wake){navigator.wakeLock.request("screen").then(function(l){wake=l}).catch(function(){})}});
-$("a-pk").onclick=function(){startAuto("pickup")};
-$("a-dp").onclick=function(){startAuto("dropoff")};
-$("a-stop").onclick=function(){stopAuto()};
-if(pass)load();
-})();
-</script></body></html>
+<script src="/driver-app.js"></script></body></html>
