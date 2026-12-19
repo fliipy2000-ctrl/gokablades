@@ -14,6 +14,7 @@ export function addressesFrom(data, postcode) {
   const raw = Array.isArray(data) ? data
     : data && (data.results || data.addresses || data.data || data.items) || [];
   const list = Array.isArray(raw) ? raw : [];
+  const town = clean(data && data.address_info && (data.address_info.post_town || data.address_info.town) || "");
   const out = [];
   for (const it of list) {
     let s = "";
@@ -25,6 +26,7 @@ export function addressesFrom(data, postcode) {
     }
     s = clean(s);
     if (!s) continue;
+    if (town && !s.toLowerCase().includes(town.toLowerCase())) s += ", " + town;
     if (!s.replace(/\s+/g, "").toUpperCase().includes(postcode.replace(/\s+/g, ""))) s += ", " + postcode;
     if (!out.includes(s)) out.push(s);
   }
@@ -59,11 +61,6 @@ export async function onRequestGet({ request, env }) {
   if (!r.ok) return json({ ok: false, error: "unavailable" }, 502);
   let data;
   try { data = await r.json(); } catch { return json({ ok: false, error: "unavailable" }, 502); }
-  if (url.searchParams.get("raw") && env.DRIVER_PASSCODE && request.headers.get("x-passcode") === env.DRIVER_PASSCODE) {
-    const first = (Array.isArray(data) ? data : data.results || data.addresses || data.data || [])[0];
-    const cut = (v) => (Array.isArray(v) ? v.slice(0, 2) : v);
-    return json({ ok: true, first, address_info: cut(data.address_info), extra_info: cut(data.extra_info), r1: cut(data.new_address_res), r2: cut(data.new_address_res2), total: data.total });
-  }
   const addresses = addressesFrom(data, postcode);
   if (!addresses.length) return json({ ok: false, error: "not_found" }, 404);
   return json({ ok: true, postcode, addresses });
