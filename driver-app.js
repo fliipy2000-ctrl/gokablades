@@ -9,7 +9,7 @@ function render(id,list,kind){
  var el=$(id); if(!list.length){el.innerHTML='<div class="card note">No stops yet.</div>';return}
  el.innerHTML=list.map(function(s,i){
   return '<div class="card'+(s.sentAt?' done':'')+'"><div class="nm"><span class="n">'+(i+1)+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt">'+esc(s.knives)+' knives &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div>'+
-  (s.sentAt?'<button disabled>Sent at '+tm(s.sentAt)+'</button>':'<button data-k="'+kind+'" data-i="'+esc(s.id)+'">10 mins away</button>')+'</div>'});
+  (s.sentAt?'<button disabled>Sent at '+tm(s.sentAt)+'</button>':'<button data-k="'+kind+'" data-i="'+esc(s.id)+'">10 mins away</button>')+'</div>'}).join("");
 }
 function links(id,ls){ $(id).innerHTML=ls.map(function(l,i){return '<a class="btn map" target="_blank" rel="noopener" href="'+esc(l)+'">Open route in Google Maps'+(ls.length>1?' (part '+(i+1)+')':'')+'</a>'}).join("")}
 function load(){
