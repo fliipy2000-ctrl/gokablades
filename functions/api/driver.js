@@ -38,9 +38,12 @@ async function order(env, items, field) {
     ordered = r.order.map((i) => found[i]);
   }
   ordered = [...ordered, ...missing];
-  const places = ordered.map((x) => x[field].replace(/\s*\n+\s*/g, ", "));
-  if (env.BASE_POSTCODE) places.unshift(env.BASE_POSTCODE);
-  return { ordered, links: mapLinks(places) };
+  const linksFor = (subset) => {
+    const places = ordered.filter((x) => subset.includes(x)).map((x) => x[field].replace(/\s*\n+\s*/g, ", "));
+    if (env.BASE_POSTCODE) places.unshift(env.BASE_POSTCODE);
+    return mapLinks(places);
+  };
+  return { ordered, links: linksFor(ordered), linksFor };
 }
 
 const e164 = (v) => {
@@ -88,14 +91,14 @@ export async function onRequestGet({ request, env }) {
   if (!env.DRIVER_PASSCODE || !env.BOOKINGS) return json({ ok: false, error: "not_configured" }, 503);
   if (!passOk(request, env)) return json({ ok: false, error: "unauthorised" }, 401);
   const all = (await load(env)).filter((x) => x.email);
-  const view = (x, field, sent, done) => ({
-    id: x.n, name: x.name, phone: x.phone, knives: x.knives, address: x[field].replace(/\s*\n+\s*/g, ", "), sentAt: sent || null, doneAt: done || null,
+  const view = (x, field, sent, done, job) => ({
+    job, id: x.n, name: x.name, phone: x.phone, knives: x.knives, address: x[field].replace(/\s*\n+\s*/g, ", "), sentAt: sent || null, doneAt: done || null,
   });
+  // job numbers come from the route order of ALL stops, so a job keeps its number when others are completed
   const build = async (items, field, sentKey, doneKey) => {
-    const active = items.filter((x) => !x[doneKey]);
-    const done = items.filter((x) => x[doneKey]).sort((p, q) => p[doneKey] - q[doneKey]);
-    const { ordered, links } = await order(env, active, field);
-    return { list: [...ordered, ...done].map((x) => view(x, field, x[sentKey], x[doneKey])), links };
+    const { ordered, linksFor } = await order(env, items, field);
+    const active = ordered.filter((x) => !x[doneKey]);
+    return { list: ordered.map((x, i) => view(x, field, x[sentKey], x[doneKey], i + 1)), links: linksFor(active) };
   };
   const pick = await build(all, "pickup", "pickupSent", "pickupDone");
   const drop = await build(all, "delivery", "dropSent", "dropDone");
@@ -164,17 +167,19 @@ const okCoord = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && la
 async function track(env, kind, lat, lon) {
   const field = kind === "pickup" ? "pickup" : "delivery";
   const flag = kind === "pickup" ? "pickupSent" : "dropSent";
-  const items = (await load(env)).filter((x) => x.email && !x.dropDone && !x[flag]);
-  if (!items.length) return { ok: true, next: null, done: true };
-  const { ordered } = await order(env, items, field);
-  const next = ordered[0];
+  const doneKey = kind === "pickup" ? "pickupDone" : "dropDone";
+  const all = (await load(env)).filter((x) => x.email);
+  const { ordered } = await order(env, all, field);
+  const idx = ordered.findIndex((x) => !x[flag] && !x[doneKey]);
+  if (idx < 0) return { ok: true, next: null, done: true };
+  const next = ordered[idx];
   const pc = postcodeOf(next[field]);
   const geo = await geocode([pc]);
   const g = pc && geo[pc.replace(/\s+/g, "")];
   if (!g) return { ok: true, next: { name: next.name, etaMin: null }, note: "address_not_found" };
   const eta = await driveMinutes(env, { lat, lon }, g);
   const limit = Number(env.AUTO_MINUTES) > 0 ? Number(env.AUTO_MINUTES) : 10;
-  const out = { ok: true, next: { id: next.n, name: next.name, etaMin: Math.round(eta.min), source: eta.source }, sent: null };
+  const out = { ok: true, next: { job: idx + 1, id: next.n, name: next.name, etaMin: Math.round(eta.min), source: eta.source }, sent: null };
   if (eta.min <= limit) {
     // at most one automatic message every 3 minutes, so a cluster of nearby stops is not all alerted at once
     let last = 0;

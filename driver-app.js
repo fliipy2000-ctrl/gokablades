@@ -7,13 +7,12 @@ function api(method,body){return fetch("/api/driver",{method:method,headers:{"x-
 function tm(t){return new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
 function render(id,list,kind){
  var el=$(id); if(!list.length){el.innerHTML='<div class="card note">No stops yet.</div>';return}
- var word=kind==="pickup"?"Picked up":"Dropped off", act=kind==="pickup"?"Mark picked up":"Mark dropped off", n=0;
+ var word=kind==="pickup"?"Picked up":"Dropped off", act=kind==="pickup"?"Mark picked up":"Mark dropped off";
  el.innerHTML=list.map(function(s){
   if(s.doneAt){
-   return '<div class="card done fin"><div class="nm"><span class="n">&#10003;</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div>'+
-   '<div class="mt">'+word+' at '+tm(s.doneAt)+'</div><button class="ghost" data-c="undo" data-k="'+kind+'" data-i="'+esc(s.id)+'">Undo</button></div>'}
-  n++;
-  return '<div class="card'+(s.sentAt?' sent':'')+'"><div class="nm"><span class="n">'+n+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt">'+esc(s.knives)+' knives &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div>'+
+   return '<div class="card done fin"><div class="nm"><span class="n">Job '+s.job+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div>'+
+   '<div class="mt">&#10003; '+word+' at '+tm(s.doneAt)+'</div><button class="ghost" data-c="undo" data-k="'+kind+'" data-i="'+esc(s.id)+'">Undo</button></div>'}
+  return '<div class="card'+(s.sentAt?' sent':'')+'"><div class="nm"><span class="n">Job '+s.job+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt">'+esc(s.knives)+' knives &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div>'+
   (s.sentAt?'<button disabled>Alert sent at '+tm(s.sentAt)+'</button>':'<button data-k="'+kind+'" data-i="'+esc(s.id)+'">10 mins away</button>')+
   '<button class="ok" data-c="done" data-k="'+kind+'" data-i="'+esc(s.id)+'">'+act+'</button></div>'}).join("");
 }
@@ -52,7 +51,7 @@ function track(){
   if(j.done){astat("All "+(akind==="pickup"?"pickups":"drop offs")+" have been alerted. You can stop auto alerts.","ok");return}
   var n=j.next;
   if(j.sent){astat("Alert sent to "+j.sent.name+".","ok");load()}
-  else if(n&&n.etaMin!==null)astat("Next: "+n.name+" - about "+n.etaMin+" min away"+(n.source==="estimate"?" (rough estimate)":""))
+  else if(n&&n.etaMin!==null)astat("Next: Job "+n.job+" "+n.name+" - about "+n.etaMin+" min away"+(n.source==="estimate"?" (rough estimate)":""))
   else astat("Next: "+(n?n.name:"")+" - address could not be placed, use the button.","msg");
  }).catch(function(){astat("No connection. Retrying...","msg")});
 }
