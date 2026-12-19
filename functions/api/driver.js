@@ -4,7 +4,7 @@
 import { esc, send, postcodeOf, geocode, orderStops, mapLinks } from "./book.js";
 
 const DAY_KEY = "day:Sunday 3pm - 6pm";
-const KEEP_MS = 7 * 24 * 3600 * 1000;
+const KEEP_MS = 9 * 24 * 3600 * 1000;
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -91,17 +91,17 @@ export async function onRequestGet({ request, env }) {
   if (!env.DRIVER_PASSCODE || !env.BOOKINGS) return json({ ok: false, error: "not_configured" }, 503);
   if (!passOk(request, env)) return json({ ok: false, error: "unauthorised" }, 401);
   const all = (await load(env)).filter((x) => x.email);
-  const view = (x, field, sent, done, job) => ({
-    job, id: x.n, name: x.name, phone: x.phone, knives: x.knives, address: x[field].replace(/\s*\n+\s*/g, ", "), sentAt: sent || null, doneAt: done || null,
+  const view = (x, field, sent, done, job, cxl) => ({
+    job, id: x.n, name: x.name, phone: x.phone, knives: x.knives, address: x[field].replace(/\s*\n+\s*/g, ", "), sentAt: sent || null, doneAt: done || null, cancelledAt: cxl || null,
   });
   // job numbers come from the route order of ALL stops, so a job keeps its number when others are completed
-  const build = async (items, field, sentKey, doneKey) => {
+  const build = async (items, field, sentKey, doneKey, cxlKey) => {
     const { ordered, linksFor } = await order(env, items, field);
-    const active = ordered.filter((x) => !x[doneKey]);
-    return { list: ordered.map((x, i) => view(x, field, x[sentKey], x[doneKey], i + 1)), links: linksFor(active) };
+    const active = ordered.filter((x) => !x[doneKey] && !x[cxlKey]);
+    return { list: ordered.map((x, i) => view(x, field, x[sentKey], x[doneKey], i + 1, x[cxlKey])), links: linksFor(active) };
   };
-  const pick = await build(all, "pickup", "pickupSent", "pickupDone");
-  const drop = await build(all, "delivery", "dropSent", "dropDone");
+  const pick = await build(all, "pickup", "pickupSent", "pickupDone", "pickupCancelled");
+  const drop = await build(all, "delivery", "dropSent", "dropDone", "dropCancelled");
   return json({
     ok: true,
     smsReady: !!(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM),
@@ -117,6 +117,7 @@ async function notify(env, kind, id) {
   const x = list.find((y) => y.n === id);
   if (!x || !x.email) return { status: 404, body: { ok: false, error: "not_found" } };
   const flag = kind === "pickup" ? "pickupSent" : "dropSent";
+  if (x[kind === "pickup" ? "pickupCancelled" : "dropCancelled"]) return { status: 200, body: { ok: true, already: true, cancelled: true } };
   if (x[flag]) return { status: 200, body: { ok: true, already: true, sentAt: x[flag] } };
   const m = messages(kind, x);
   try {
@@ -132,7 +133,7 @@ async function notify(env, kind, id) {
   // on the way to this stop, so every earlier stop that was alerted is finished
   const doneFlag = kind === "pickup" ? "pickupDone" : "dropDone";
   for (const z of fresh) if (z.n !== x.n && z[flag] && !z[doneFlag]) z[doneFlag] = at;
-  await env.BOOKINGS.put(DAY_KEY, JSON.stringify(fresh), { expirationTtl: 8 * 24 * 3600 });
+  await env.BOOKINGS.put(DAY_KEY, JSON.stringify(fresh), { expirationTtl: 10 * 24 * 3600 });
   return { status: 200, body: { ok: true, email: "sent", sms: smsResult, sentAt: at } };
 }
 
@@ -170,7 +171,8 @@ async function track(env, kind, lat, lon) {
   const doneKey = kind === "pickup" ? "pickupDone" : "dropDone";
   const all = (await load(env)).filter((x) => x.email);
   const { ordered } = await order(env, all, field);
-  const idx = ordered.findIndex((x) => !x[flag] && !x[doneKey]);
+  const cxlKey = kind === "pickup" ? "pickupCancelled" : "dropCancelled";
+  const idx = ordered.findIndex((x) => !x[flag] && !x[doneKey] && !x[cxlKey]);
   if (idx < 0) return { ok: true, next: null, done: true };
   const next = ordered[idx];
   const pc = postcodeOf(next[field]);
@@ -206,7 +208,7 @@ export async function onRequestPost({ request, env }) {
     const x = list.find((y) => y.n === body.id);
     if (!x) return json({ ok: false, error: "not_found" }, 404);
     if (body.undo) delete x[doneFlag]; else if (!x[doneFlag]) x[doneFlag] = Date.now();
-    await env.BOOKINGS.put(DAY_KEY, JSON.stringify(list), { expirationTtl: 8 * 24 * 3600 });
+    await env.BOOKINGS.put(DAY_KEY, JSON.stringify(list), { expirationTtl: 10 * 24 * 3600 });
     return json({ ok: true, doneAt: x[doneFlag] || null });
   }
   if (body.action === "track") {

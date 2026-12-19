@@ -7,9 +7,11 @@ function api(method,body){return fetch("/api/driver",{method:method,headers:{"x-
 function tm(t){return new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
 function render(id,list,kind){
  var el=$(id); if(!list.length){el.innerHTML='<div class="card note">No stops yet.</div>';return}
- var first=-1;list.some(function(x,i){if(!x.doneAt){first=i;return true}});
+ var first=-1;list.some(function(x,i){if(!x.doneAt&&!x.cancelledAt){first=i;return true}});
  var word=kind==="pickup"?"Picked up":"Dropped off", act=kind==="pickup"?"Mark picked up":"Mark dropped off";
  el.innerHTML=list.map(function(s,i){
+  if(s.cancelledAt){
+   return '<div class="card cxl"><div class="nm"><span class="n">Job '+s.job+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt"><b>CANCELLED</b> by customer at '+tm(s.cancelledAt)+' &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div></div>'}
   if(s.doneAt){
    return '<div class="card done fin"><div class="nm"><span class="n">Job '+s.job+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div>'+
    '<div class="mt">&#10003; '+word+' at '+tm(s.doneAt)+'</div><button class="ghost" data-c="undo" data-k="'+kind+'" data-i="'+esc(s.id)+'">Undo</button></div>'}

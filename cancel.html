@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cancel | Goka Blades</title>
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font:16px/1.5 Inter,Arial,sans-serif}
+header{border-bottom:4px solid #F7E631;padding:14px 18px;display:flex;align-items:center;gap:12px}
+header img{height:42px}header b{color:#F7E631;letter-spacing:.08em;text-transform:uppercase}
+main{max-width:520px;margin:0 auto;padding:26px 18px}
+h1{color:#F7E631;text-transform:uppercase;letter-spacing:.04em;font-size:1.4rem;margin:0 0 12px}
+.card{background:#141414;border:1px solid #2c2c2c;border-radius:12px;padding:18px}
+button,.btn{font:inherit;font-weight:800;border:0;border-radius:10px;padding:15px 16px;width:100%;margin-top:14px;background:#F7E631;color:#000;cursor:pointer;display:block;text-align:center;text-decoration:none}
+button:disabled{background:#333;color:#aaa;cursor:default}.btn.alt{background:transparent;color:#F7E631;border:2px solid #F7E631}
+.note{color:#bbb;font-size:.92rem}a{color:#F7E631}.bad{color:#ff8a8a}
+</style></head><body>
+<header><img src="/logo.png" alt="Goka Blades"><b>Goka Blades</b></header>
+<main><div class="card" id="box"><p>Loading...</p></div></main>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),i=q.get("i")||"",k=q.get("k")==="dropoff"?"dropoff":"pickup",t=q.get("t")||"";
+var box=document.getElementById("box");
+var word=k==="pickup"?"pickup":"drop off";
+function show(h){box.innerHTML=h}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var call='<p class="note">Questions? Call <a href="tel:07463744999">07463 744999</a> or email <a href="mailto:info@gokablades.com">info@gokablades.com</a>.</p>';
+function ask(j){
+ if(j.cancelled){show('<h1>Already cancelled</h1><p>Your '+word+' is cancelled. Thank you for letting us know.</p>'+call+'<a class="btn alt" href="/">Back to the website</a>');return}
+ if(j.done){show('<h1>Already done</h1><p>Your '+word+' has already been completed, so it can no longer be cancelled here.</p>'+call);return}
+ show('<h1>Cancel your '+word+'?</h1><p>Hi '+esc(j.name)+', '+(k==="pickup"?'this cancels today\u2019s knife pickup <b>and</b> your drop off.':'this tells us you can\u2019t be in for your drop off. Your knives are with us and we will contact you to arrange another time.')+'</p><button id="yes">Yes, cancel my '+word+'</button><a class="btn alt" href="/">No, keep it</a>'+call);
+ document.getElementById("yes").onclick=function(){
+  var b=this;b.disabled=true;b.textContent="Cancelling...";
+  fetch("/api/cancel",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({i:i,k:k,t:t})}).then(function(r){return r.json()}).then(function(r){
+   if(r.ok)show('<h1>Cancelled</h1><p>Thank you, '+esc(r.name)+'. Your '+word+' has been cancelled and our driver has been told.'+(k==="pickup"?'':' We will be in touch to rearrange.')+'</p>'+call);
+   else if(r.error==="already_done")show('<h1>Already done</h1><p>Your '+word+' has already been completed.</p>'+call);
+   else{b.disabled=false;b.textContent="Could not cancel - tap to try again"}
+  }).catch(function(){b.disabled=false;b.textContent="No connection - tap to try again"});
+ };
+}
+if(!i||!t){show('<h1 class="bad">Link not valid</h1><p>This cancel link is incomplete.</p>'+call)}
+else fetch("/api/cancel?i="+encodeURIComponent(i)+"&k="+k+"&t="+encodeURIComponent(t),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+ if(j.ok)ask(j);else show('<h1 class="bad">Link not valid</h1><p>We could not find this booking. It may be too old, or the link was copied wrongly.</p>'+call);
+}).catch(function(){show('<h1 class="bad">No connection</h1><p>Please try again.</p>'+call)});
+})();
+</script></body></html>

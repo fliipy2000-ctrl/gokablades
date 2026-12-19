@@ -1,0 +1,14 @@
+# Sends the 9am pickup / drop off reminder emails.
+# GitHub runs this on Sundays and Mondays in the morning (UTC), and the site only sends once
+# the time in London is 9am or later, and only once per booking, so extra runs do nothing.
+name: Customer reminders
+on:
+  schedule:
+    - cron: "5,20,35,50 8-9 * * 0,1"
+  workflow_dispatch:
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the reminder endpoint
+        run: curl -fsS --retry 3 --max-time 60 https://gokablades.com/api/remind
