@@ -276,7 +276,7 @@ footer a{justify-content:center}
 <div class="page" id="pg-pickup-areas" hidden>
 <div class="pagehead"><div class="wrap"><div class="eyebrow">Pickup Areas</div><h1>Where We Collect</h1><p>Check your postcode to see if we can collect from you.</p></div></div>
 <section class="band"><div class="wrap"><div class="two pa" style="align-items:start">
-<div class="pa-map"><h2>20-Mile Pickup Map</h2><p style="color:var(--mute)">Tap a town to see details.</p><div class="mapbox"><svg id="pmap" viewBox="0 0 600 600" role="group" aria-label="Map of towns within 20 miles of us"></svg></div></div>
+<div class="pa-map"><h2>10-Mile Pickup Map</h2><p style="color:var(--mute)">Tap a town to see details.</p><div class="mapbox"><svg id="pmap" viewBox="0 0 600 600" role="group" aria-label="Map of towns within 10 miles of us"></svg></div></div>
 <div class="pa-chk"><h2>Postcode Checker</h2><p style="color:var(--mute)">Enter your postcode to see if we collect from you.</p><div class="card"><form id="pc2form" novalidate><label for="pc2">Your postcode</label><input id="pc2" autocomplete="postal-code" placeholder="Enter your postcode"><div class="err" id="pc2err"></div><p></p><button class="btn" type="submit">Check Postcode</button></form><div class="res" id="pc2out" hidden aria-live="polite"></div></div>
 <div class="card" id="towninfo" style="margin-top:18px" aria-live="polite" hidden></div></div>
 </div></div></section>
@@ -481,7 +481,7 @@ footer a{justify-content:center}
 var PRICES={standard:6,specialty:9,japanese:10,repair:12};
 var BUNDLE={min:10,pct:10};
 var BUNDLE_NOTE="Commercial chef bundle: "+BUNDLE.pct+"% off when you book "+BUNDLE.min+" or more knives.";
-var ZONES=[{name:"Downham Market",day:"Sunday, 3pm – 6pm",prefixes:["PE38"]},{name:"King’s Lynn",day:"Sunday, 3pm – 6pm",prefixes:["PE30","PE31","PE32","PE33","PE34"]},{name:"Swaffham",day:"Sunday, 3pm – 6pm",prefixes:["PE37"]},{name:"Ely",day:"Sunday, 3pm – 6pm",prefixes:["CB6","CB7"]},{name:"Wisbech",day:"Sunday, 3pm – 6pm",prefixes:["PE13","PE14"]}];
+var ZONES=[];
 var PAGES=["home","how-it-works","what-we-sharpen","not-offered","prices","pickup-areas","maintenance-guide","contact","contact-us","booking-confirmed","privacy"];
 var TITLES={home:"Home","how-it-works":"How It Works","what-we-sharpen":"What We Sharpen","not-offered":"What We Don’t Sharpen",prices:"Prices","pickup-areas":"Pickup Areas","maintenance-guide":"Maintenance Guide",contact:"Contact & Book Pickup","contact-us":"Contact Us","booking-confirmed":"Request Received",privacy:"Privacy Policy"};
 var $=function(i){return document.getElementById(i)};
@@ -566,19 +566,19 @@ $("bk").reset();["k","same"].forEach(function(i){$(i).dispatchEvent(new Event(i=
 </script>
 <script>
 (function(){
-var C={lat:52.585,lon:-0.24},S=12.5,CX=300,CY=300,NS="http://www.w3.org/2000/svg";
-var TOWNS=[["Yaxley",52.516,-0.263,"PE7"],["Whittlesey",52.559,-0.126,"PE7"],["Thorney",52.62,-0.10,"PE6"],["Market Deeping",52.678,-0.321,"PE6"],["Crowland",52.676,-0.164,"PE6"],["Wansford",52.566,-0.462,"PE8"],["Stamford",52.651,-0.484,"PE9"],["Oundle",52.480,-0.469,"PE8"],["Sawtry",52.43,-0.28,"PE28"],["Ramsey",52.447,-0.105,"PE26"],["Bourne",52.768,-0.377,"PE10"],["Spalding",52.787,-0.152,"PE11"],["March",52.552,0.089,"PE15"],["Chatteris",52.456,0.054,"PE16"],["Warboys",52.40,-0.09,"PE28"],["Huntingdon",52.331,-0.186,"PE29"],["St Ives",52.325,-0.077,"PE27"],["Wisbech",52.667,0.160,"PE13"]];
-window.DIST={PE1:"Peterborough",PE2:"Peterborough",PE3:"Peterborough",PE4:"Peterborough",PE6:"Market Deeping, Crowland, Thorney",PE7:"Whittlesey, Yaxley",PE8:"Oundle, Wansford",PE9:"Stamford",PE10:"Bourne",PE11:"Spalding",PE13:"Wisbech",PE15:"March",PE16:"Chatteris",PE26:"Ramsey",PE27:"St Ives",PE28:"Sawtry, Warboys, Huntingdon area",PE29:"Huntingdon"};
+var C={lat:52.585,lon:-0.24},S=25,CX=300,CY=300,NS="http://www.w3.org/2000/svg";
+var TOWNS=[["Yaxley",52.516,-0.263,"PE7"],["Whittlesey",52.559,-0.126,"PE7"],["Thorney",52.62,-0.10,"PE6"],["Market Deeping",52.678,-0.321,"PE6"],["Crowland",52.676,-0.164,"PE6"]];
+window.DIST={PE1:"Peterborough",PE2:"Peterborough",PE3:"Peterborough",PE4:"Peterborough",PE6:"Market Deeping, Crowland, Thorney",PE7:"Whittlesey, Yaxley"};
 function dist(la,lo){var R=3958.8,r=Math.PI/180,a=Math.sin((la-C.lat)*r/2)*Math.sin((la-C.lat)*r/2)+Math.cos(C.lat*r)*Math.cos(la*r)*Math.sin((lo-C.lon)*r/2)*Math.sin((lo-C.lon)*r/2);return 2*R*Math.asin(Math.sqrt(a))}
 function xy(la,lo){return[CX+(lo-C.lon)*Math.cos(C.lat*Math.PI/180)*69.17*S,CY-(la-C.lat)*69.0*S]}
 var svg=document.getElementById("pmap");if(!svg)return;
 function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
 el("rect",{x:0,y:0,width:600,height:600,fill:"#0c0c0c"});
 for(var g=-2;g<=2;g++){el("line",{x1:CX+g*125,y1:20,x2:CX+g*125,y2:580,stroke:"#1d1d1d"});el("line",{x1:20,y1:CY+g*125,x2:580,y2:CY+g*125,stroke:"#1d1d1d"})}
-el("circle",{cx:CX,cy:CY,r:20*S,fill:"rgba(247,230,49,.07)",stroke:"#F7E631","stroke-width":2});
-el("circle",{cx:CX,cy:CY,r:10*S,fill:"none",stroke:"rgba(247,230,49,.35)","stroke-dasharray":"5 5"});
-var t=el("text",{x:CX,y:CY-20*S-6,"text-anchor":"middle",fill:"#F7E631","font-size":12,"font-weight":700});t.textContent="20 miles";
-var t2=el("text",{x:CX+10*S*0.707+4,y:CY-10*S*0.707-4,fill:"#9a9a9a","font-size":11});t2.textContent="10 mi";
+el("circle",{cx:CX,cy:CY,r:10*S,fill:"rgba(247,230,49,.07)",stroke:"#F7E631","stroke-width":2});
+el("circle",{cx:CX,cy:CY,r:5*S,fill:"none",stroke:"rgba(247,230,49,.35)","stroke-dasharray":"5 5"});
+var t=el("text",{x:CX,y:CY-10*S-6,"text-anchor":"middle",fill:"#F7E631","font-size":12,"font-weight":700});t.textContent="10 miles";
+var t2=el("text",{x:CX+5*S*0.707+4,y:CY-5*S*0.707-4,fill:"#9a9a9a","font-size":11});t2.textContent="5 mi";
 var nn=el("text",{x:572,y:34,"text-anchor":"middle",fill:"#bdbdbd","font-size":14,"font-weight":700});nn.textContent="N \u2191";
 var home=el("g",{});el("circle",{cx:CX,cy:CY,r:11,fill:"#fff",stroke:"#F7E631","stroke-width":4},home);
 var ht=el("text",{x:CX,y:CY+30,"text-anchor":"middle",fill:"#fff","font-size":13,"font-weight":800,stroke:"#000","stroke-width":3,"paint-order":"stroke"},home);ht.textContent="Our base";
@@ -636,7 +636,7 @@ if(!m){er.textContent="Please enter a valid UK postcode.";inp.setAttribute("aria
 er.textContent="";inp.setAttribute("aria-invalid","false");var d=m[1],ok=DIST[d];out.hidden=false;
 if(ok){TOWNS.forEach(function(n){if(n[3]===d)nodes[n[0]].classList.add("hit")});
 out.innerHTML="<b>Good news \u2014 we collect in "+esc(d)+" ("+esc(ok)+").</b><br>Free pickup and delivery. We\u2019ll confirm your pickup when you book.<br><br><a href='#contact'><b>Book your pickup \u2192</b></a>"}
-else{out.innerHTML="<b>"+esc(d)+" looks to be outside our usual 20-mile area.</b><br>Get in touch on 07463 744999 or info@gokablades.com and we\u2019ll see what we can do."}});
+else{out.innerHTML="<b>"+esc(d)+" looks to be outside our usual 10-mile area.</b><br>Get in touch on 07463 744999 or info@gokablades.com and we\u2019ll see what we can do."}});
 })();
 </script>
 </body>
