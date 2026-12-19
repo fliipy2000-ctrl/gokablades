@@ -65,7 +65,7 @@ summary{cursor:pointer;font-weight:600;padding:14px 0}details p{color:var(--mute
 .tbc{display:inline-block;background:var(--soft);border:1px dashed var(--mute);color:var(--mute);border-radius:6px;padding:3px 10px;font-size:.85rem}
 ul.t{padding-left:1.1em}ul.t li{margin-bottom:.45em}
 label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 5px}
-.pdopts{flex-wrap:wrap;gap:6px 28px}fieldset.pay,fieldset.pickd{border:0;padding:0;margin:0 0 6px}fieldset.pay legend,fieldset.pickd legend{padding:0;margin:14px 0 8px;font-weight:600}#bk label[for]:not(.chk):not([for="m"]):not([for="apc"])::after,#bk fieldset.pay legend::after,#bk fieldset.pickd legend::after{content:" *";color:#ff3b30;font-weight:800}
+.pdopts{flex-wrap:wrap;gap:6px 28px}fieldset.pay,fieldset.pickd{border:0;padding:0;margin:0 0 6px}fieldset.pay legend,fieldset.pickd legend{padding:0;margin:14px 0 8px;font-weight:600}#bk label[for]:not(.chk):not([for="m"]):not([for="apc"]):not([for="dpc"])::after,#bk fieldset.pay legend::after,#bk fieldset.pickd legend::after{content:" *";color:#ff3b30;font-weight:800}
 .qest{margin:2px 0 14px;padding:12px 14px;border:1px solid var(--gold);border-radius:8px;background:rgba(247,230,49,.08)}.qrate{font-size:.85rem;color:var(--mute)}.qrate b{color:var(--gold)}.qtot{margin-top:6px;font-size:1.1rem;font-weight:700}.qtot b{color:var(--gold);font-size:1.4rem;font-family:Montserrat,sans-serif}.qline{margin-top:2px;font-size:.85rem;color:var(--mute)}
 .pdh{font-size:clamp(1.4rem,3vw,1.9rem);color:var(--gold);text-transform:uppercase;letter-spacing:.04em}.pdays{gap:30px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:670px){.pdays{grid-template-columns:1fr}}.pdays .card{padding:16px 20px;border:2px solid var(--gold);background:linear-gradient(180deg,rgba(247,230,49,.12),#141414 65%);box-shadow:0 10px 30px rgba(247,230,49,.10)}.pdays .card h3{font-size:1.1rem;color:var(--gold);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}.pdays .card p{font-size:.95rem;margin:4px 0}.pl{color:var(--gold);font-weight:700}
 .numwrap{position:relative}#k,#q-n{padding-right:64px;-moz-appearance:textfield}#k::-webkit-outer-spin-button,#k::-webkit-inner-spin-button,#q-n::-webkit-outer-spin-button,#q-n::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.stp{position:absolute;top:1px;right:1px;width:54px;height:var(--kh,48px);display:flex;flex-direction:column;border-left:1px solid var(--line);border-radius:0 8px 8px 0;overflow:hidden}.stp button{flex:1;border:0;background:#1f1f1f;color:var(--gold);font-size:1rem;line-height:1;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:grid;place-items:center}.stp svg{display:block}.stp button+button{border-top:1px solid var(--line)}.stp button:hover,.stp button:active{background:var(--gold);color:#1A1A1A}
@@ -305,8 +305,9 @@ footer a{justify-content:center}
 <label for="p">Phone</label><input id="p" type="tel" autocomplete="tel"><div class="err"></div>
 <label for="apc">Pickup postcode</label><div class="pcrow"><input id="apc" autocomplete="postal-code" placeholder="e.g. PE1 3BA" maxlength="9"><button type="button" class="btn" id="afind">Find my address</button></div><div class="err" id="apcerr" aria-live="polite"></div><div id="alist" hidden role="listbox" aria-label="Choose your address"></div>
 <label for="a">Pickup address (incl. postcode)</label><textarea id="a" rows="3" autocomplete="street-address" placeholder="Choose your address from the list above, or type it here"></textarea><div class="err"></div>
-<label class="chk" for="same"><input type="checkbox" id="same"> Delivery address is the same as pickup address</label>
-<div id="dwrap"><label for="d">Delivery address (incl. postcode)</label><textarea id="d" rows="3"></textarea><div class="err"></div></div>
+<label class="chk" for="same"><input type="checkbox" id="same"> Drop off address is the same as pickup address</label>
+<div id="dwrap"><label for="dpc">Drop off postcode</label><div class="pcrow"><input id="dpc" autocomplete="off" placeholder="e.g. PE1 3BA" maxlength="9"><button type="button" class="btn" id="dfind">Find my address</button></div><div class="err" id="dpcerr" aria-live="polite"></div><div id="dlist" hidden role="listbox" aria-label="Choose your drop off address"></div>
+<label for="d">Drop off address (incl. postcode)</label><textarea id="d" rows="3" placeholder="Choose the address from the list above, or type it here"></textarea><div class="err"></div></div>
 <label for="k">Number of knives</label><div class="numwrap"><input id="k" type="number" min="1" inputmode="numeric"><div class="err"></div><div class="stp"><button type="button" id="kup" aria-label="Increase number of knives"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="kdn" aria-label="Decrease number of knives"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
 <div class="qest" id="qest" aria-live="polite"><div class="qrate">£12 per knife · <b>5 or more knives: £10 each</b></div><div class="qtot">Estimated total: <b id="qtot">£0</b></div><div class="qline" id="qline">Enter the number of knives to see your estimate.</div></div>
 <fieldset class="pay"><legend>Preferred method of payment</legend><div class="payopts"><label class="chk"><input type="radio" name="pay" value="Cash"> Cash</label><label class="chk"><input type="radio" name="pay" value="Card"> Card</label></div><p class="paynote"><span aria-hidden="true">ⓘ</span> Payment is due on the day of drop-off.</p><div class="err"></div></fieldset>
@@ -488,14 +489,14 @@ var NOAREA="Sorry, we can\u2019t pick up from that address yet. We currently col
 /* Booking form */
 (function(){var k=$("k");function st(d){var n=parseInt(k.value,10)||0;n=Math.max(1,n+d);k.value=n;k.dispatchEvent(new Event("input",{bubbles:true}))}$("kup").onclick=function(){st(1)};$("kdn").onclick=function(){st(-1)};function h(){var x=k.offsetHeight;if(x)document.querySelector(".stp").style.setProperty("--kh",(x-2)+"px")}h();addEventListener("resize",h);addEventListener("hashchange",function(){setTimeout(h,50)})})();
 $("k").addEventListener("input",function(){var n=parseInt(this.value,10);if(!(n>0)){$("qtot").textContent="£0";$("qline").textContent="Enter the number of knives to see your estimate.";return}var r=n>=5?10:12;$("qtot").textContent="£"+(n*r);$("qline").textContent=n+" × £"+r+(n>=5?" (5+ knives rate applied)":"")+(n<5?" — add "+(5-n)+" more for £10 each":"")});
-$("same").addEventListener("change",function(){$("dwrap").hidden=this.checked;if(this.checked){$("d").value="";$("d").nextElementSibling.textContent="";$("d").removeAttribute("aria-invalid")}});
+$("same").addEventListener("change",function(){$("dwrap").hidden=this.checked;if(this.checked){$("d").value="";$("d").nextElementSibling.textContent="";$("d").removeAttribute("aria-invalid");$("dpc").value="";$("dpcerr").textContent="";$("dlist").hidden=true}});
 $("bk").addEventListener("submit",function(e){e.preventDefault();var bad=false;
 var okEmail=function(v){return v.length<=254&&/^[A-Za-z0-9._%+'-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(v)&&v.indexOf("..")<0};
 var okPhone=function(v){if(!/^\+?[\d\s().-]+$/.test(v))return false;var d=v.replace(/[^\d+]/g,"");if(d.indexOf("+44")===0)d="0"+d.slice(3);else if(d.indexOf("0044")===0)d="0"+d.slice(4);d=d.replace(/^0(?=0)/,"");return /^0\d{9,10}$/.test(d)&&(d.indexOf("07")!==0||d.length===11)};
 var PC=/\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/i;
 var okAddr=function(v){if(!PC.test(v))return false;var r=v.replace(PC,"").replace(/[,.\n]+/g," ").trim();return r.length>=5&&r.split(/\s+/).length>=2};
 var rules=[["n",function(v){return v.length>1},"Please enter your name."],["e",okEmail,"Please enter a valid email address, like name@example.com."],["p",okPhone,"Please enter a valid UK phone number, e.g. 0123 456 7890."],["a",function(v){return okAddr(v)&&inArea(v)},function(v){return okAddr(v)?NOAREA:"Please enter your full address: house number or name, street, town and postcode."}],["k",function(v){return parseInt(v,10)>0},"Enter how many knives."]];
-if(!$("same").checked)rules.splice(4,0,["d",okAddr,"Please enter your full delivery address: house number or name, street, town and postcode."]);
+if(!$("same").checked)rules.splice(4,0,["d",function(v){return okAddr(v)&&inArea(v)},function(v){return okAddr(v)?"Sorry, we can\u2019t drop off at that address yet. We currently deliver in and around Peterborough. Call 07463 744999 or email info@gokablades.com and we\u2019ll see what we can do.":"Please enter your full drop off address: house number or name, street, town and postcode."}]);
 rules.forEach(function(r){var el=$(r[0]),ok=r[1](el.value.trim());el.nextElementSibling.textContent=ok?"":(typeof r[2]==="function"?r[2](el.value.trim()):r[2]);el.setAttribute("aria-invalid",!ok);if(!ok)bad=true});
 var pr=document.querySelector('input[name=pay]:checked');document.querySelector(".pay .err").textContent=pr?"":"Please choose a payment method.";document.querySelector('input[name=pay]').setAttribute("aria-invalid",!pr);if(!pr)bad=true;
 var pd=document.querySelector('input[name=pday]:checked');document.querySelector(".pickd .err").textContent=pd?"":"Please choose a pickup day.";document.querySelector('input[name=pday]').setAttribute("aria-invalid",!pd);if(!pd)bad=true;
@@ -551,15 +552,15 @@ TOWNS.forEach(function(n){var p=xy(n[1],n[2]),right=!(n[0]==="Market Deeping"||n
 var g=el("g",{"class":"town",tabindex:0,role:"button","aria-label":n[0]+", about "+Math.round(dist(n[1],n[2]))+" miles"});
 el("circle",{cx:p[0],cy:p[1],r:7},g);var tx=el("text",{x:p[0]+(right?12:-12),y:p[1]+4,"text-anchor":right?"start":"end"},g);tx.textContent=n[0];
 g.addEventListener("click",function(){select(n)});g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();select(n)}});nodes[n[0]]=g});
-/* pickup address finder */
-(function(){var inp=$("apc"),btn=$("afind"),er=$("apcerr"),box=$("alist"),ta=$("a");if(!inp||!btn)return;
+/* address finder (pickup and drop off) */
+function addrFinder(ids,noMsg){var inp=$(ids[0]),btn=$(ids[1]),er=$(ids[2]),box=$(ids[3]),ta=$(ids[4]);if(!inp||!btn)return;
 var RE=/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/;
 function say(t){er.textContent=t||""}
- inp.addEventListener("input",function(){say("")});
+inp.addEventListener("input",function(){say("")});
 function pick(a){ta.value=a.replace(/, /g,",\n").replace(/,\n(?=[^,\n]*$)/,", ");ta.dispatchEvent(new Event("input",{bubbles:true}));box.hidden=true;say("");ta.focus()}
 function find(){var v=inp.value.trim();box.hidden=true;
  if(!RE.test(v)){say("Please enter a valid UK postcode, like PE1 3BA.");return}
- if(!inArea(v)){er.innerHTML="<span class=\"areabad\"><b>\u26a0 "+NOAREA.replace(/^(Sorry, we can\u2019t pick up from that address yet\.)/,"$1</b>")+"</span>";return}
+ if(!inArea(v)){er.innerHTML='<span class="areabad"><b>\u26a0 '+esc(noMsg[0])+'</b> '+esc(noMsg[1])+'</span>';return}
  btn.disabled=true;btn.textContent="Searching...";say("");
  fetch("/api/address?postcode="+encodeURIComponent(v),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
   btn.disabled=false;btn.textContent="Find my address";
@@ -571,7 +572,9 @@ function find(){var v=inp.value.trim();box.hidden=true;
 }
 btn.onclick=find;inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();find()}});
 box.addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(b)pick(box._a[+b.dataset.i])});
-})();
+}
+addrFinder(["apc","afind","apcerr","alist","a"],["Sorry, we can\u2019t pick up from that address yet.","We currently collect in and around Peterborough. Call 07463 744999 or email info@gokablades.com and we\u2019ll see what we can do."]);
+addrFinder(["dpc","dfind","dpcerr","dlist","d"],["Sorry, we can\u2019t drop off at that address yet.","We currently deliver in and around Peterborough. Call 07463 744999 or email info@gokablades.com and we\u2019ll see what we can do."]);
 /* postcode checker */
 var f=document.getElementById("pc2form"),inp=document.getElementById("pc2"),er=document.getElementById("pc2err"),out=document.getElementById("pc2out");
 f.addEventListener("submit",function(e){e.preventDefault();var v=inp.value.toUpperCase().replace(/\s+/g,"");var m=/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})?$/.exec(v);
