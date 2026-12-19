@@ -182,7 +182,7 @@ footer a{justify-content:center}
 <div class="perks"><div class="perk"><span class="pi"><svg viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 5 45 12.5v15L32 35 19 27.5v-15z"/><path d="M32 20 19 12.5M32 20l13-7.5M32 20v15"/><path d="M12 28c-4 8-2 18 10 24v6H8M52 28c4 8 2 18-10 24v6h14"/><path d="M13 38l9 6 8 6M51 38l-9 6-8 6"/></svg></span><span>Free<br>Pickup</span></div><div class="perk"><span class="pi"><svg viewBox="0 0 64 64" width="62" height="62" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="20" height="14" rx="3"/><circle cx="16" cy="47" r="7"/><circle cx="49" cy="47" r="7"/><path d="M3 56h58"/><path d="M9 40c0-6 6-8 11-6l8 6h10"/><path d="M40 40l5-26M40 14h9"/><path d="M28 40c4 0 6 3 6 7"/></svg></span><span>Free<br>Delivery</span></div></div>
 <button id="burger" aria-expanded="false" aria-controls="menu">☰ Menu</button>
 <nav id="menu" aria-label="Main">
-<a data-p="home" href="#home">Home</a><a data-p="how-it-works" href="#how-it-works">How It Works</a><a data-p="what-we-sharpen" href="#what-we-sharpen">What We Sharpen</a><a data-p="prices" href="#prices">Prices</a><a data-p="pickup-areas" href="#pickup-areas">Pickup Areas</a><a data-p="maintenance-guide" href="#maintenance-guide">Care Guide</a><a data-p="contact" href="#contact">Book Pickup</a></nav>
+<a data-p="home" href="#home">Home</a><a data-p="how-it-works" href="#how-it-works">How It Works</a><a data-p="what-we-sharpen" href="#what-we-sharpen">What We Sharpen</a><a data-p="prices" href="#prices">Prices</a><a data-p="pickup-areas" href="#pickup-areas">Pickup Areas</a><a data-p="maintenance-guide" href="#maintenance-guide">Care Guide</a><a data-p="contact" href="#contact">Book Pickup</a><a data-p="contact-us" href="#contact-us">Contact Us</a></nav>
 <a class="btn hb" href="#contact">Book Your Knife Pickup</a>
 </div></header>
 
@@ -333,6 +333,21 @@ footer a{justify-content:center}
 <p>Not sure we cover your area? <a href="#pickup-areas"><b>Check your postcode →</b></a></p></div>
 </div>
 </div></section></div>
+<div class="page" id="pg-contact-us" hidden>
+<div class="pagehead"><div class="wrap"><div class="eyebrow">Contact</div><h1>Contact Us</h1><p>Got a question? Send us a message and we\u2019ll get back to you.</p></div></div>
+<section class="band"><div class="wrap two">
+<div><div class="card" id="cuc"><form id="cu" novalidate>
+<label for="cun">Your name</label><input id="cun" autocomplete="name"><div class="err"></div>
+<label for="cue">Email</label><input id="cue" type="email" autocomplete="email"><div class="err"></div>
+<label for="cup">Phone (optional)</label><input id="cup" type="tel" autocomplete="tel"><div class="err"></div>
+<label for="cum">Your message</label><textarea id="cum" rows="6" maxlength="2000"></textarea><div class="err"></div>
+<input id="cuw" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+<div class="err" id="cuerr" aria-live="polite"></div>
+<button class="btn" type="submit" id="cugo">Send Message</button></form>
+<div class="res" id="cudone" hidden aria-live="polite"></div></div></div>
+<div><div class="card"><h3>Prefer to call or email?</h3><p>Call <a href="tel:07463744999"><b>07463 744999</b></a></p><p>Email <a href="mailto:info@gokablades.com"><b>info@gokablades.com</b></a></p></div>
+<div class="card" style="margin-top:18px"><h3>Pickup and drop off</h3><p><b class="pl">Pickup:</b> Sundays, 3pm \u2013 6pm</p><p><b class="pl">Drop off:</b> Mondays, 3pm \u2013 7pm</p><p><a href="#contact"><b>Book a pickup \u2192</b></a></p></div></div>
+</div></section></div>
 <div class="page" id="pg-booking-confirmed" hidden>
 <div class="pagehead"><div class="wrap"><div class="eyebrow">Booking</div><h1>Request Received</h1></div></div>
 <section class="band"><div class="wrap"><div class="res" id="bkdone" aria-live="polite" style="max-width:640px"></div><p style="margin-top:22px"><a class="btn" href="#home">Back to Home</a></p></div></section></div>
@@ -349,6 +364,7 @@ footer a{justify-content:center}
 <li><b>Booking details you give us:</b> your full name, email address, telephone number, pickup address, delivery address, number of knives, preferred pickup day, preferred method of payment (cash or card) and any notes you choose to add.</li>
 <li><b>Invoice and booking records:</b> the invoice we prepare for your booking, including its number, date, items and total.</li>
 <li><b>Messages:</b> anything you send us by email, telephone or text message.</li>
+<li><b>Contact messages:</b> if you send us a message from the Contact Us page, we receive your name, email address, optional phone number and message by email, and we use them only to reply to you.</li>
 <li><b>Address finder:</b> when you press “Find my address” on the booking form, the postcode you type is sent through our server to our UK address-lookup provider (GoAddress) to list the addresses at that postcode. We do not store the postcode from this search.</li>
 <li><b>Postcode checks:</b> the postcode checker on this website runs in your browser. The postcode you type is not sent to us or stored by us.</li>
 </ul>
@@ -429,7 +445,7 @@ footer a{justify-content:center}
 <footer><div class="wrap"><div class="grid">
 <div><a class="logo" href="#home" aria-label="Goka Blades home"></a></div>
 <div><a href="#home">Home</a><a href="#how-it-works">How It Works</a><a href="#what-we-sharpen">What We Sharpen</a><a href="#prices">Prices</a></div>
-<div><a href="#pickup-areas">Pickup Areas</a><a href="#maintenance-guide">Maintenance Guide</a><a href="#contact">Book a Pickup</a><a href="#privacy">Privacy Policy</a></div>
+<div><a href="#pickup-areas">Pickup Areas</a><a href="#maintenance-guide">Maintenance Guide</a><a href="#contact">Book a Pickup</a><a href="#contact-us">Contact Us</a><a href="#privacy">Privacy Policy</a></div>
 <div><a href="tel:07463744999">07463 744999</a><a href="mailto:info@gokablades.com">info@gokablades.com</a></div>
 <a class="btn hb" href="#contact">Book Your Knife Pickup</a>
 </div><div class="fine">© Goka Blades. All rights reserved.</div></div></footer>
@@ -444,8 +460,8 @@ var PRICES={standard:6,specialty:9,serrated:7,japanese:10,shears:6,repair:12};
 var BUNDLE={min:10,pct:10};
 var BUNDLE_NOTE="Commercial chef bundle: "+BUNDLE.pct+"% off when you book "+BUNDLE.min+" or more knives.";
 var ZONES=[{name:"Downham Market",day:"Sunday, 3pm – 6pm",prefixes:["PE38"]},{name:"King’s Lynn",day:"Sunday, 3pm – 6pm",prefixes:["PE30","PE31","PE32","PE33","PE34"]},{name:"Swaffham",day:"Sunday, 3pm – 6pm",prefixes:["PE37"]},{name:"Ely",day:"Sunday, 3pm – 6pm",prefixes:["CB6","CB7"]},{name:"Wisbech",day:"Sunday, 3pm – 6pm",prefixes:["PE13","PE14"]}];
-var PAGES=["home","how-it-works","what-we-sharpen","prices","pickup-areas","maintenance-guide","contact","booking-confirmed","privacy"];
-var TITLES={home:"Home","how-it-works":"How It Works","what-we-sharpen":"What We Sharpen",prices:"Prices","pickup-areas":"Pickup Areas","maintenance-guide":"Maintenance Guide",contact:"Contact & Book Pickup","booking-confirmed":"Request Received",privacy:"Privacy Policy"};
+var PAGES=["home","how-it-works","what-we-sharpen","prices","pickup-areas","maintenance-guide","contact","contact-us","booking-confirmed","privacy"];
+var TITLES={home:"Home","how-it-works":"How It Works","what-we-sharpen":"What We Sharpen",prices:"Prices","pickup-areas":"Pickup Areas","maintenance-guide":"Maintenance Guide",contact:"Contact & Book Pickup","contact-us":"Contact Us","booking-confirmed":"Request Received",privacy:"Privacy Policy"};
 var $=function(i){return document.getElementById(i)};
 function route(){var h=location.hash.slice(1);if(PAGES.indexOf(h)<0)h="home";if(h==="booking-confirmed"&&!$("bkdone").innerHTML){location.replace("#contact");return}
 PAGES.forEach(function(p){$("pg-"+p).hidden=p!==h});
@@ -575,6 +591,21 @@ box.addEventListener("click",function(e){var b=e.target.closest("button[data-i]"
 }
 addrFinder(["apc","afind","apcerr","alist","a"],["Sorry, we can\u2019t pick up from that address yet.","We currently collect in and around Peterborough. Call 07463 744999 or email info@gokablades.com and we\u2019ll see what we can do."]);
 addrFinder(["dpc","dfind","dpcerr","dlist","d"],["Sorry, we can\u2019t drop off at that address yet.","We currently deliver in and around Peterborough. Call 07463 744999 or email info@gokablades.com and we\u2019ll see what we can do."]);
+/* contact us form */
+(function(){var f=$("cu");if(!f)return;
+function chk(el,ok,msg){el.nextElementSibling.textContent=ok?"":msg;el.setAttribute("aria-invalid",!ok);return ok}
+f.addEventListener("submit",function(e){e.preventDefault();
+ var n=$("cun"),m=$("cue"),p=$("cup"),t=$("cum"),bad=false;
+ var a=chk(n,n.value.trim().length>1,"Please enter your name."),b=chk(m,/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.value.trim()),"Please enter a valid email address, like name@example.com."),c=chk(t,t.value.trim().length>=5,"Please type your message.");
+ if(!(a&&b&&c)){document.querySelector('#cu [aria-invalid="true"]').focus();return}
+ var go=$("cugo");go.disabled=true;go.textContent="Sending...";$("cuerr").textContent="";
+ fetch("/api/message",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:n.value.trim(),email:m.value.trim(),phone:p.value.trim(),message:t.value.trim(),website:$("cuw").value})}).then(function(r){return r.json()}).then(function(j){
+  if(j.ok){f.hidden=true;var d=$("cudone");d.hidden=false;d.innerHTML="<b>Thank you, "+esc(n.value.trim().split(" ")[0])+".</b> Your message has been sent. We\u2019ll reply to "+esc(m.value.trim())+" as soon as we can.<p style=\"margin:12px 0 0\">Check your spam folder if you don\u2019t see our reply.</p><p style=\"margin-top:16px\"><a class=\"btn\" href=\"#home\">Back to Home</a></p>";f.reset()}
+  else{go.disabled=false;go.textContent="Send Message";$("cuerr").innerHTML=j.error==="rate_limited"?"You\u2019ve sent a few messages already. Please try again later or call <a href=\"tel:07463744999\">07463 744999</a>.":"Sorry, we couldn\u2019t send that. Please email <a href=\"mailto:info@gokablades.com\">info@gokablades.com</a> or call <a href=\"tel:07463744999\">07463 744999</a>."}
+ }).catch(function(){go.disabled=false;go.textContent="Send Message";$("cuerr").innerHTML="No connection. Please try again, or email <a href=\"mailto:info@gokablades.com\">info@gokablades.com</a>."});
+});
+addEventListener("hashchange",function(){if(location.hash==="#contact-us"&&!f.hidden===false){f.hidden=false;$("cudone").hidden=true;$("cugo").disabled=false;$("cugo").textContent="Send Message"}});
+})();
 /* postcode checker */
 var f=document.getElementById("pc2form"),inp=document.getElementById("pc2"),er=document.getElementById("pc2err"),out=document.getElementById("pc2out");
 f.addEventListener("submit",function(e){e.preventDefault();var v=inp.value.toUpperCase().replace(/\s+/g,"");var m=/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})?$/.exec(v);
