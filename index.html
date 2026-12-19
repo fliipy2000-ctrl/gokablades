@@ -578,12 +578,12 @@ for(var g=-2;g<=2;g++){el("line",{x1:CX+g*125,y1:20,x2:CX+g*125,y2:580,stroke:"#
 el("circle",{cx:CX,cy:CY,r:10*S,fill:"rgba(247,230,49,.07)",stroke:"#F7E631","stroke-width":2});
 [2.5,5,7.5].forEach(function(m){el("circle",{cx:CX,cy:CY,r:m*S,fill:"none",stroke:"rgba(247,230,49,"+(m===5?".35":".18")+")","stroke-dasharray":"5 5"})});
 el("circle",{cx:CX,cy:CY,r:3.3*S,fill:"rgba(255,255,255,.04)",stroke:"rgba(255,255,255,.12)"});
-var pl=el("text",{x:CX,y:CY-26,"text-anchor":"middle",fill:"#8a8a8a","font-size":10,"font-weight":700,"letter-spacing":"2"});pl.textContent="PETERBOROUGH";
+
 var t=el("text",{x:CX,y:CY-10*S-6,"text-anchor":"middle",fill:"#F7E631","font-size":12,"font-weight":700});t.textContent="10 miles";
 [[2.5,"2.5"],[5,"5"],[7.5,"7.5"]].forEach(function(r){var tt=el("text",{x:CX+r[0]*S*0.707+4,y:CY-r[0]*S*0.707-4,fill:"#8a8a8a","font-size":10});tt.textContent=r[1]+" mi"});
 var nn=el("text",{x:572,y:34,"text-anchor":"middle",fill:"#bdbdbd","font-size":14,"font-weight":700});nn.textContent="N \u2191";
 var home=el("g",{});el("circle",{cx:CX,cy:CY,r:11,fill:"#fff",stroke:"#F7E631","stroke-width":4},home);
-var ht=el("text",{x:CX,y:CY+30,"text-anchor":"middle",fill:"#fff","font-size":13,"font-weight":800,stroke:"#000","stroke-width":3,"paint-order":"stroke"},home);ht.textContent="Our base";
+var ht=el("text",{x:CX,y:CY+30,"text-anchor":"middle",fill:"#fff","font-size":13,"font-weight":800,stroke:"#000","stroke-width":3,"paint-order":"stroke"},home);ht.textContent="Our base, Peterborough";
 var info=document.getElementById("towninfo"),nodes={};
 function esc(x){return String(x).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
 function select(n){Object.keys(nodes).forEach(function(k){nodes[k].classList.remove("sel")});nodes[n[0]].classList.add("sel");
