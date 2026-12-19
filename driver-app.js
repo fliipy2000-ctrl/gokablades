@@ -7,9 +7,15 @@ function api(method,body){return fetch("/api/driver",{method:method,headers:{"x-
 function tm(t){return new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
 function render(id,list,kind){
  var el=$(id); if(!list.length){el.innerHTML='<div class="card note">No stops yet.</div>';return}
- el.innerHTML=list.map(function(s,i){
-  return '<div class="card'+(s.sentAt?' done':'')+'"><div class="nm"><span class="n">'+(i+1)+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt">'+esc(s.knives)+' knives &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div>'+
-  (s.sentAt?'<button disabled>Sent at '+tm(s.sentAt)+'</button>':'<button data-k="'+kind+'" data-i="'+esc(s.id)+'">10 mins away</button>')+'</div>'}).join("");
+ var word=kind==="pickup"?"Picked up":"Dropped off", act=kind==="pickup"?"Mark picked up":"Mark dropped off", n=0;
+ el.innerHTML=list.map(function(s){
+  if(s.doneAt){
+   return '<div class="card done fin"><div class="nm"><span class="n">&#10003;</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div>'+
+   '<div class="mt">'+word+' at '+tm(s.doneAt)+'</div><button class="ghost" data-c="undo" data-k="'+kind+'" data-i="'+esc(s.id)+'">Undo</button></div>'}
+  n++;
+  return '<div class="card'+(s.sentAt?' sent':'')+'"><div class="nm"><span class="n">'+n+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt">'+esc(s.knives)+' knives &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div>'+
+  (s.sentAt?'<button disabled>Alert sent at '+tm(s.sentAt)+'</button>':'<button data-k="'+kind+'" data-i="'+esc(s.id)+'">10 mins away</button>')+
+  '<button class="ok" data-c="done" data-k="'+kind+'" data-i="'+esc(s.id)+'">'+act+'</button></div>'}).join("");
 }
 function links(id,ls){ $(id).innerHTML=ls.map(function(l,i){return '<a class="btn map" target="_blank" rel="noopener" href="'+esc(l)+'">Open route in Google Maps'+(ls.length>1?' (part '+(i+1)+')':'')+'</a>'}).join("")}
 function load(){
@@ -25,11 +31,13 @@ $("go").onclick=function(){pass=$("pw").value;try{sessionStorage.setItem("gb_dri
 $("pw").onkeydown=function(e){if(e.key==="Enter")$("go").click()};
 $("rf").onclick=load;
 document.addEventListener("click",function(e){
- var b=e.target.closest("button[data-k]"); if(!b)return;
+ var c=e.target.closest("button[data-c]");
+ if(c){c.disabled=true;api("POST",{action:"complete",kind:c.dataset.k,id:c.dataset.i,undo:c.dataset.c==="undo"}).then(function(j){if(j.ok)load();else{c.disabled=false;c.textContent="Failed - tap to try again"}}).catch(function(){c.disabled=false;c.textContent="Failed - tap to try again"});return}
+ var b=e.target.closest("button[data-k]:not([data-c])"); if(!b)return;
  if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again to send";setTimeout(function(){if(b.isConnected&&!b.disabled){b.classList.remove("arm");b.textContent="10 mins away"}},4000);return}
  b.disabled=true;b.textContent="Sending...";
  api("POST",{kind:b.dataset.k,id:b.dataset.i}).then(function(j){
-  if(j.ok){b.textContent="Sent at "+tm(j.sentAt)+(j.sms==="failed"?" (text failed)":"");b.classList.remove("arm");b.closest(".card").classList.add("done")}
+  if(j.ok){b.textContent="Sent at "+tm(j.sentAt)+(j.sms==="failed"?" (text failed)":"");b.classList.remove("arm");b.closest(".card").classList.add("sent");load()}
   else{b.disabled=false;b.classList.remove("arm");b.textContent="Failed - tap to try again"}
  }).catch(function(){b.disabled=false;b.classList.remove("arm");b.textContent="Failed - tap to try again"});
 });

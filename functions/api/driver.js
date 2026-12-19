@@ -87,17 +87,23 @@ function messages(kind, x) {
 export async function onRequestGet({ request, env }) {
   if (!env.DRIVER_PASSCODE || !env.BOOKINGS) return json({ ok: false, error: "not_configured" }, 503);
   if (!passOk(request, env)) return json({ ok: false, error: "unauthorised" }, 401);
-  const items = (await load(env)).filter((x) => x.email && !x.dropSent);
-  const pick = await order(env, items, "pickup");
-  const drop = await order(env, items, "delivery");
-  const view = (x, field, sent) => ({
-    id: x.n, name: x.name, phone: x.phone, knives: x.knives, address: x[field].replace(/\s*\n+\s*/g, ", "), sentAt: sent || null,
+  const all = (await load(env)).filter((x) => x.email);
+  const view = (x, field, sent, done) => ({
+    id: x.n, name: x.name, phone: x.phone, knives: x.knives, address: x[field].replace(/\s*\n+\s*/g, ", "), sentAt: sent || null, doneAt: done || null,
   });
+  const build = async (items, field, sentKey, doneKey) => {
+    const active = items.filter((x) => !x[doneKey]);
+    const done = items.filter((x) => x[doneKey]).sort((p, q) => p[doneKey] - q[doneKey]);
+    const { ordered, links } = await order(env, active, field);
+    return { list: [...ordered, ...done].map((x) => view(x, field, x[sentKey], x[doneKey])), links };
+  };
+  const pick = await build(all, "pickup", "pickupSent", "pickupDone");
+  const drop = await build(all, "delivery", "dropSent", "dropDone");
   return json({
     ok: true,
     smsReady: !!(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM),
-    pickups: pick.ordered.map((x) => view(x, "pickup", x.pickupSent)),
-    dropoffs: drop.ordered.map((x) => view(x, "delivery", x.dropSent)),
+    pickups: pick.list,
+    dropoffs: drop.list,
     pickupLinks: pick.links,
     dropoffLinks: drop.links,
   });
@@ -120,6 +126,9 @@ async function notify(env, kind, id) {
   const y = fresh.find((z) => z.n === x.n);
   const at = Date.now();
   if (y) y[flag] = at;
+  // on the way to this stop, so every earlier stop that was alerted is finished
+  const doneFlag = kind === "pickup" ? "pickupDone" : "dropDone";
+  for (const z of fresh) if (z.n !== x.n && z[flag] && !z[doneFlag]) z[doneFlag] = at;
   await env.BOOKINGS.put(DAY_KEY, JSON.stringify(fresh), { expirationTtl: 8 * 24 * 3600 });
   return { status: 200, body: { ok: true, email: "sent", sms: smsResult, sentAt: at } };
 }
@@ -155,7 +164,7 @@ const okCoord = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && la
 async function track(env, kind, lat, lon) {
   const field = kind === "pickup" ? "pickup" : "delivery";
   const flag = kind === "pickup" ? "pickupSent" : "dropSent";
-  const items = (await load(env)).filter((x) => x.email && !x.dropSent && !x[flag]);
+  const items = (await load(env)).filter((x) => x.email && !x.dropDone && !x[flag]);
   if (!items.length) return { ok: true, next: null, done: true };
   const { ordered } = await order(env, items, field);
   const next = ordered[0];
@@ -186,6 +195,15 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return json({ ok: false, error: "bad_request" }, 400); }
   const kind = body && body.kind;
   if (kind !== "pickup" && kind !== "dropoff") return json({ ok: false, error: "bad_request" }, 400);
+  if (body.action === "complete") {
+    const doneFlag = kind === "pickup" ? "pickupDone" : "dropDone";
+    const list = await load(env);
+    const x = list.find((y) => y.n === body.id);
+    if (!x) return json({ ok: false, error: "not_found" }, 404);
+    if (body.undo) delete x[doneFlag]; else if (!x[doneFlag]) x[doneFlag] = Date.now();
+    await env.BOOKINGS.put(DAY_KEY, JSON.stringify(list), { expirationTtl: 8 * 24 * 3600 });
+    return json({ ok: true, doneAt: x[doneFlag] || null });
+  }
   if (body.action === "track") {
     const lat = Number(body.lat), lon = Number(body.lon);
     if (!okCoord(lat, lon)) return json({ ok: false, error: "bad_location" }, 400);
