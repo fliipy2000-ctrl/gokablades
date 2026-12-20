@@ -14,9 +14,11 @@ function render(id,list,kind){
    return '<div class="card cxl"><div class="nm"><span class="n">Job '+s.job+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt"><b>CANCELLED</b> by customer at '+tm(s.cancelledAt)+' &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div></div>'}
   if(s.doneAt){
    return '<div class="card done fin"><div class="nm"><span class="n">Job '+s.job+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div>'+
-   '<div class="mt">&#10003; '+word+' at '+tm(s.doneAt)+'</div><button class="ghost" data-c="undo" data-k="'+kind+'" data-i="'+esc(s.id)+'">Undo</button></div>'}
+   '<div class="mt">&#10003; '+word+' at '+tm(s.doneAt)+(s.proofAt?' &middot; &#128247; photo emailed '+tm(s.proofAt):'')+'</div><button class="ghost" data-c="undo" data-k="'+kind+'" data-i="'+esc(s.id)+'">Undo</button></div>'}
   return '<div'+(i===first?' id="nextjob"':'')+' class="card'+(s.sentAt?' sent':'')+'"><div class="nm"><span class="n">Job '+s.job+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt">'+esc(s.knives)+' knives &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div>'+
   (s.sentAt?'<button disabled>Alert sent at '+tm(s.sentAt)+'</button>':'<button data-k="'+kind+'" data-i="'+esc(s.id)+'">10 mins away</button>')+
+  (s.proofAt?'<div class="mt prf">&#128247; Photo emailed at '+tm(s.proofAt)+'</div>':'')+
+  '<button class="cam" data-pk="'+kind+'" data-pi="'+esc(s.id)+'" data-pn="'+esc(s.name)+'">&#128247; '+(s.proofAt?'Send another photo':(kind==="pickup"?'Take proof of collection photo':'Take proof of delivery photo'))+'</button>'+
   '<button class="ok" data-c="done" data-k="'+kind+'" data-i="'+esc(s.id)+'">'+act+'</button></div>'}).join("");
 }
 function links(id,ls){ $(id).innerHTML=ls.map(function(l,i){return '<a class="btn map" target="_blank" rel="noopener" href="'+esc(l)+'">Open route in Google Maps'+(ls.length>1?' (part '+(i+1)+')':'')+'</a>'}).join("")}
@@ -82,5 +84,45 @@ function stopAuto(keepMsg){
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&akind&&navigator.wakeLock&&!wake){navigator.wakeLock.request("screen").then(function(l){wake=l}).catch(function(){})}});
 $("a-start").onclick=function(){startAuto(MODE)};
 $("a-stop").onclick=function(){stopAuto()};
+
+var css=document.createElement("style");
+css.textContent="button.cam{background:#fff;color:#000}#pv{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:14px}#pv[hidden]{display:none}#pv .box{background:#141414;border:2px solid #F7E631;border-radius:14px;padding:16px;width:100%;max-width:560px;max-height:100%;overflow:auto}#pv img{width:100%;max-height:48vh;object-fit:contain;border-radius:10px;background:#000;display:block}#pv .pm{margin:10px 0 0;font-size:.95rem;color:#ddd}#pv .pe{color:#ff8a8a;font-weight:700}.prf{color:#8be28b}";
+document.head.appendChild(css);
+var ov=document.createElement("div");ov.id="pv";ov.hidden=true;
+ov.innerHTML='<div class="box" role="dialog" aria-modal="true" aria-label="Send proof photo"><div class="nm" id="pvt"></div><img id="pvi" alt="Photo to send"><p class="pm" id="pvm"></p><button id="pvs">Send photo to customer and info@gokablades.com</button><button id="pvr" class="ok">Retake photo</button><button id="pvc" class="ghost">Cancel</button></div>';
+document.body.appendChild(ov);
+var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.setAttribute("capture","environment");inp.hidden=true;inp.id="camin";document.body.appendChild(inp);
+var cur=null,img64=null;
+function shrink(file,cb){
+ var url=URL.createObjectURL(file),im=new Image();
+ im.onload=function(){var sc=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);cb(c.toDataURL("image/jpeg",.8))};
+ im.onerror=function(){URL.revokeObjectURL(url);cb(null)};im.src=url;
+}
+function pmsg(t,err){var m=$("pvm");m.textContent=t;m.className="pm"+(err?" pe":"")}
+function closePv(){ov.hidden=true;$("pvi").removeAttribute("src");img64=null;cur=null}
+document.addEventListener("click",function(e){
+ var b=e.target.closest("button[data-pk]");if(!b)return;
+ cur={k:b.dataset.pk,i:b.dataset.pi,n:b.dataset.pn};inp.value="";inp.click();
+});
+inp.onchange=function(){
+ var f=inp.files&&inp.files[0];if(!f||!cur)return;
+ $("pvt").textContent=(cur.k==="pickup"?"Proof of collection: ":"Proof of delivery: ")+cur.n;
+ pmsg("Preparing photo...");$("pvs").disabled=true;ov.hidden=false;
+ shrink(f,function(d){
+  if(!d){pmsg("Could not read that photo. Tap Retake.",true);return}
+  img64=d;$("pvi").src=d;$("pvs").disabled=false;
+  pmsg("Photograph the wrapped knives or package only, not people or house numbers. This photo is emailed to the customer and to us.");
+ });
+};
+$("pvr").onclick=function(){inp.value="";inp.click()};
+$("pvc").onclick=closePv;
+$("pvs").onclick=function(){
+ if(!img64||!cur)return;var b=$("pvs");b.disabled=true;b.textContent="Sending...";pmsg("Sending...");
+ api("POST",{action:"proof",kind:cur.k,id:cur.i,image:img64}).then(function(j){
+  b.textContent="Send photo to customer and info@gokablades.com";
+  if(j.ok){closePv();load(false)}
+  else{b.disabled=false;pmsg(j.error==="cancelled"?"This job was cancelled by the customer.":j.error==="bad_image"?"That photo could not be used. Tap Retake.":j.error==="email_failed"?"The email could not be sent. Check your signal and tap Send again.":"Could not send. Check your signal and tap Send again.",true)}
+ }).catch(function(){b.disabled=false;b.textContent="Send photo to customer and info@gokablades.com";pmsg("No connection. Tap Send again.",true)});
+};
 if(pass)load();
 })();

@@ -91,17 +91,17 @@ export async function onRequestGet({ request, env }) {
   if (!env.DRIVER_PASSCODE || !env.BOOKINGS) return json({ ok: false, error: "not_configured" }, 503);
   if (!passOk(request, env)) return json({ ok: false, error: "unauthorised" }, 401);
   const all = (await load(env)).filter((x) => x.email);
-  const view = (x, field, sent, done, job, cxl) => ({
-    job, id: x.n, name: x.name, phone: x.phone, knives: x.knives, address: x[field].replace(/\s*\n+\s*/g, ", "), sentAt: sent || null, doneAt: done || null, cancelledAt: cxl || null,
+  const view = (x, field, sent, done, job, cxl, proof) => ({
+    job, id: x.n, name: x.name, phone: x.phone, knives: x.knives, address: x[field].replace(/\s*\n+\s*/g, ", "), sentAt: sent || null, doneAt: done || null, cancelledAt: cxl || null, proofAt: proof || null,
   });
   // job numbers come from the route order of ALL stops, so a job keeps its number when others are completed
-  const build = async (items, field, sentKey, doneKey, cxlKey) => {
+  const build = async (items, field, sentKey, doneKey, cxlKey, proofKey) => {
     const { ordered, linksFor } = await order(env, items, field);
     const active = ordered.filter((x) => !x[doneKey] && !x[cxlKey]);
-    return { list: ordered.map((x, i) => view(x, field, x[sentKey], x[doneKey], i + 1, x[cxlKey])), links: linksFor(active) };
+    return { list: ordered.map((x, i) => view(x, field, x[sentKey], x[doneKey], i + 1, x[cxlKey], x[proofKey])), links: linksFor(active) };
   };
-  const pick = await build(all, "pickup", "pickupSent", "pickupDone", "pickupCancelled");
-  const drop = await build(all, "delivery", "dropSent", "dropDone", "dropCancelled");
+  const pick = await build(all, "pickup", "pickupSent", "pickupDone", "pickupCancelled", "pickupProof");
+  const drop = await build(all, "delivery", "dropSent", "dropDone", "dropCancelled", "dropProof");
   return json({
     ok: true,
     smsReady: !!(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM),
@@ -195,6 +195,61 @@ async function track(env, kind, lat, lon) {
   return out;
 }
 
+// Proof-of-collection / proof-of-delivery photo: emailed to the customer (address taken from the booking, never from the request)
+// with a copy to the business. The photo is not stored anywhere by us.
+const PROOF_MAX = 3 * 1024 * 1024; // base64 characters (about 2.2 MB of image)
+
+function whenText(at) {
+  try {
+    return new Date(at).toLocaleString("en-GB", { timeZone: "Europe/London", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  } catch { return new Date(at).toISOString(); }
+}
+
+function proofMessages(kind, x, at) {
+  const first = String(x.name).split(/\s+/)[0];
+  const when = whenText(at);
+  const addr = (kind === "pickup" ? x.pickup : x.delivery).replace(/\s*\n+\s*/g, ", ");
+  const isPick = kind === "pickup";
+  const subject = isPick ? `Collected: photo of your knives (invoice ${x.n})` : `Delivered: photo of your sharpened knives (invoice ${x.n})`;
+  const line = isPick
+    ? "We have collected your knives. Our driver took the photo attached as proof of collection."
+    : "Your sharpened knives have been delivered. Our driver took the photo attached as proof of delivery.";
+  const pay = isPick ? "" : `<p>Payment of <b>\u00a3${esc(x.total)}</b> (${esc(x.payment === "Card" ? "card" : "cash")}) is due on delivery. Thank you.</p>`;
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1a1a1a;max-width:560px"><div style="background:#000;padding:16px 22px;border-bottom:4px solid #F7E631;color:#F7E631;font-weight:bold;font-size:20px;letter-spacing:1px">GOKA BLADES</div><div style="padding:22px"><p>Hi ${esc(first)},</p><p><b>${esc(line)}</b></p><p style="color:#555">${isPick ? "Collected" : "Delivered"}: ${esc(when)}<br>Address: ${esc(addr)}<br>Invoice ${esc(x.n)}</p>${pay}<p>Questions? Reply to this email or contact <a href="mailto:info@gokablades.com">info@gokablades.com</a>.</p></div></div>`;
+  const text = `Hi ${first},\n\n${line}\n\n${isPick ? "Collected" : "Delivered"}: ${when}\nAddress: ${addr}\nInvoice ${x.n}\n${isPick ? "" : `\nPayment of \u00a3${x.total} (${x.payment === "Card" ? "card" : "cash"}) is due on delivery. Thank you.\n`}\nQuestions? Reply to this email or contact info@gokablades.com.\nGoka Blades`;
+  return { subject, html, text, file: `goka-blades-${isPick ? "collection" : "delivery"}-${String(x.n).replace(/[^A-Za-z0-9-]/g, "")}.jpg` };
+}
+
+async function proof(env, kind, id, image) {
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(image || ""));
+  if (!m || m[1].length > PROOF_MAX || m[1].length < 1000 || !m[1].startsWith("/9j/")) return { status: 400, body: { ok: false, error: "bad_image" } };
+  const list = await load(env);
+  const x = list.find((y) => y.n === id);
+  if (!x || !x.email) return { status: 404, body: { ok: false, error: "not_found" } };
+  if (x[kind === "pickup" ? "pickupCancelled" : "dropCancelled"]) return { status: 409, body: { ok: false, error: "cancelled" } };
+  const at = Date.now();
+  const msg = proofMessages(kind, x, at);
+  const attachments = [{ filename: msg.file, content: m[1] }];
+  try {
+    await send(env, { from: env.FROM_EMAIL, to: [x.email], reply_to: env.REPLY_TO_EMAIL || "info@gokablades.com", subject: msg.subject, html: msg.html, text: msg.text, attachments });
+  } catch {
+    return { status: 502, body: { ok: false, error: "email_failed" } };
+  }
+  let copy = "sent";
+  try {
+    await send(env, { from: env.FROM_EMAIL, to: [env.OWNER_EMAIL || "info@gokablades.com"], reply_to: x.email, subject: `[${kind === "pickup" ? "Collection" : "Delivery"} proof] ${x.n} - ${x.name}`, html: msg.html, text: msg.text, attachments });
+  } catch { copy = "failed"; }
+  const fresh = await load(env); // re-read so a booking made meanwhile is not lost
+  const y = fresh.find((z) => z.n === x.n);
+  if (y) {
+    y[kind === "pickup" ? "pickupProof" : "dropProof"] = at;
+    const doneFlag = kind === "pickup" ? "pickupDone" : "dropDone";
+    if (!y[doneFlag]) y[doneFlag] = at;
+    await env.BOOKINGS.put(DAY_KEY, JSON.stringify(fresh), { expirationTtl: 10 * 24 * 3600 });
+  }
+  return { status: 200, body: { ok: true, at, copy } };
+}
+
 export async function onRequestPost({ request, env }) {
   if (!env.DRIVER_PASSCODE || !env.BOOKINGS || !env.RESEND_API_KEY || !env.FROM_EMAIL) return json({ ok: false, error: "not_configured" }, 503);
   if (!passOk(request, env)) return json({ ok: false, error: "unauthorised" }, 401);
@@ -202,6 +257,10 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return json({ ok: false, error: "bad_request" }, 400); }
   const kind = body && body.kind;
   if (kind !== "pickup" && kind !== "dropoff") return json({ ok: false, error: "bad_request" }, 400);
+  if (body.action === "proof") {
+    const r = await proof(env, kind, body.id, body.image);
+    return json(r.body, r.status);
+  }
   if (body.action === "complete") {
     const doneFlag = kind === "pickup" ? "pickupDone" : "dropDone";
     const list = await load(env);
