@@ -1,18 +1,20 @@
 (function(){
 var MODE=document.body.getAttribute("data-mode")==="dropoff"?"dropoff":"pickup";
-var pass=""; try{pass=sessionStorage.getItem("gb_driver")||""}catch(e){}
+var showDone=false;var pass=""; try{pass=sessionStorage.getItem("gb_driver")||""}catch(e){}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function api(method,body){return fetch("/api/driver",{method:method,headers:{"x-passcode":pass,"content-type":"application/json"},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
 function tm(t){return new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
 function render(id,list,kind){
  var el=$(id); if(!list.length){el.innerHTML='<div class="card note">No stops yet.</div>';return}
+ var nd=list.filter(function(x){return x.doneAt&&!x.cancelledAt}).length;
  var first=-1;list.some(function(x,i){if(!x.doneAt&&!x.cancelledAt){first=i;return true}});
  var word=kind==="pickup"?"Picked up":"Dropped off", act=kind==="pickup"?"Mark picked up":"Mark dropped off";
  el.innerHTML=list.map(function(s,i){
   if(s.cancelledAt){
    return '<div class="card cxl"><div class="nm"><span class="n">Job '+s.job+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt"><b>CANCELLED</b> by customer at '+tm(s.cancelledAt)+' &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div></div>'}
   if(s.doneAt){
+   if(!showDone)return "";
    return '<div class="card done fin"><div class="nm"><span class="n">Job '+s.job+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div>'+
    '<div class="mt">&#10003; '+word+' at '+tm(s.doneAt)+(s.proofAt?' &middot; &#128247; photo emailed '+tm(s.proofAt):'')+'</div><button class="ghost" data-c="undo" data-k="'+kind+'" data-i="'+esc(s.id)+'">Undo</button></div>'}
   return '<div'+(i===first?' id="nextjob"':'')+' class="card'+(s.sentAt?' sent':'')+'"><div class="nm"><span class="n">Job '+s.job+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt">'+esc(s.knives)+' knives &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div>'+
@@ -20,6 +22,9 @@ function render(id,list,kind){
   (s.proofAt?'<div class="mt prf">&#128247; Photo emailed at '+tm(s.proofAt)+'</div>':'')+
   '<button class="cam" data-pk="'+kind+'" data-pi="'+esc(s.id)+'" data-pn="'+esc(s.name)+'">&#128247; '+(s.proofAt?'Send another photo':(kind==="pickup"?'Take proof of collection photo':'Take proof of delivery photo'))+'</button>'+
   '<button class="ok" data-c="done" data-k="'+kind+'" data-i="'+esc(s.id)+'">'+act+'</button></div>'}).join("");
+ var left=list.filter(function(x){return !x.doneAt&&!x.cancelledAt}).length;
+ if(!left)el.insertAdjacentHTML("afterbegin",'<div class="card note ok">&#10003; All done. Nothing left on this list.</div>');
+ if(nd)el.insertAdjacentHTML("beforeend",'<button class="ghost" data-t="done">'+(showDone?"Hide completed":"Show completed ("+nd+")")+'</button>');
 }
 function links(id,ls){ $(id).innerHTML=ls.map(function(l,i){return '<a class="btn map" target="_blank" rel="noopener" href="'+esc(l)+'">Open route in Google Maps'+(ls.length>1?' (part '+(i+1)+')':'')+'</a>'}).join("")}
 function toNext(){
@@ -41,6 +46,7 @@ $("go").onclick=function(){pass=$("pw").value;try{sessionStorage.setItem("gb_dri
 $("pw").onkeydown=function(e){if(e.key==="Enter")$("go").click()};
 $("rf").onclick=load;
 document.addEventListener("click",function(e){
+ var t=e.target.closest("button[data-t]");if(t){showDone=!showDone;load();return}
  var c=e.target.closest("button[data-c]");
  if(c){c.disabled=true;api("POST",{action:"complete",kind:c.dataset.k,id:c.dataset.i,undo:c.dataset.c==="undo"}).then(function(j){if(j.ok)load(c.dataset.c==='done');else{c.disabled=false;c.textContent="Failed - tap to try again"}}).catch(function(){c.disabled=false;c.textContent="Failed - tap to try again"});return}
  var b=e.target.closest("button[data-k]:not([data-c])"); if(!b)return;
