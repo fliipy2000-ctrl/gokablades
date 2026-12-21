@@ -34,11 +34,11 @@ export function reminderEmail(env, kind, x) {
   const addr = (kind === "pickup" ? x.pickup : x.delivery).replace(/\s*\n+\s*/g, ", ");
   const pay = `${x.payment === "Card" ? "card" : "cash"} payment of \u00a3${x.total}`;
   const subject = kind === "pickup"
-    ? "Reminder: your Goka Blades knife pickup is today, 3pm - 6pm"
-    : "Reminder: your sharpened knives arrive today, 3pm - 7pm";
+    ? "Reminder: your Goka Blades knife pickup is today, 3pm - 7pm"
+    : "Reminder: your sharpened knives arrive today, 4:30pm - 7:30pm";
   const line = kind === "pickup"
-    ? "Our driver will collect your knives today between 3pm and 6pm. Please have them wrapped and ready at the door."
-    : `Our driver will bring back your sharpened knives today between 3pm and 7pm. Your ${pay} is due on delivery.`;
+    ? "Our driver will collect your knives today between 3pm and 7pm. Please have them wrapped and ready at the door."
+    : `Our driver will bring back your sharpened knives today between 4:30pm and 7:30pm. Your ${pay} is due on delivery.`;
   const btn = kind === "pickup" ? "Cancel my pickup" : "I can\u2019t be in for my drop off";
   const warn = kind === "pickup" ? "Cancelling your pickup also cancels your drop off." : "We will contact you to arrange another time.";
   const html = wrap(`<p>Hi ${esc(first)},</p><p><b>${esc(line)}</b></p><p style="color:#555">${kind === "pickup" ? "Pickup" : "Delivery"} address: ${esc(addr)}<br>Invoice ${esc(x.n)}</p><p style="margin:20px 0 6px"><b>Not going to be available?</b> Please let us know so our driver doesn\u2019t make a wasted trip.</p><p style="margin:0 0 6px"><a href="${esc(url)}" style="display:inline-block;background:#F7E631;color:#000;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px">${esc(btn)}</a></p><p style="color:#666;font-size:13px;margin:6px 0 14px">${esc(warn)}</p><p>Or call us on <a href="tel:07463744999">07463 744999</a>.</p>`);

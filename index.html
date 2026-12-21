@@ -353,7 +353,7 @@ footer a{justify-content:center}
 <div class="page" id="pg-contact" hidden>
 <div class="pagehead"><div class="wrap"><h1>Book Your Knife Pickup</h1><p>Send a request and we’ll be in touch to confirm.</p></div></div>
 <section class="band" style="padding-bottom:0"><div class="wrap"><h2 class="pdh">Pickup and Drop Off Days</h2><div class="grid pdays">
-<div class="card"><h3>Sunday Pickup</h3><p><b class="pl">Pickup:</b> Sundays, 3pm – 6pm</p><p><b class="pl">Drop off:</b> Mondays, 3pm – 7pm</p></div></div></div></section>
+<div class="card"><h3>Sunday Pickup</h3><p><b class="pl">Pickup:</b> Sundays, 3pm – 7pm</p><p><b class="pl">Drop off:</b> Mondays, 4:30pm – 7:30pm</p></div></div></div></section>
 <section class="band"><div class="wrap two">
 <div><h2>Pickup Request</h2><div class="card"><form id="bk" novalidate>
 <label for="n">Full name</label><input id="n" autocomplete="name"><div class="err"></div>
@@ -367,7 +367,7 @@ footer a{justify-content:center}
 <label for="k">Number of knives</label><div class="numwrap"><input id="k" type="number" min="1" inputmode="numeric"><div class="err"></div><div class="stp"><button type="button" id="kup" aria-label="Increase number of knives"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="kdn" aria-label="Decrease number of knives"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
 <div class="qest" id="qest" aria-live="polite"><div class="qrate">£12 per knife · <b>5 or more knives: £10 each</b></div><div class="qtot">Estimated total: <b id="qtot">£0</b></div><div class="qline" id="qline">Enter the number of knives to see your estimate.</div></div>
 <fieldset class="pay"><legend>Preferred method of payment</legend><div class="payopts"><label class="chk"><input type="radio" name="pay" value="Cash"> Cash</label><label class="chk"><input type="radio" name="pay" value="Card"> Card</label></div><p class="paynote"><span aria-hidden="true">ⓘ</span> Payment is due on the day of drop-off.</p><div class="err"></div></fieldset>
-<fieldset class="pickd"><legend>Pickup day</legend><div class="payopts pdopts"><label class="chk"><input type="radio" name="pday" value="Sunday 3pm - 6pm" checked> Sunday 3pm – 6pm</label></div><div class="err"></div></fieldset>
+<fieldset class="pickd"><legend>Pickup day</legend><div class="payopts pdopts"><label class="chk"><input type="radio" name="pday" value="Sunday 3pm - 7pm" checked> Sunday 3pm – 7pm</label></div><div class="err"></div></fieldset>
 <label for="m">Notes (optional)</label><textarea id="m" rows="2"></textarea><div class="err"></div>
 <input id="bkhp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><p></p><button class="btn" type="submit">Send Pickup Request</button></form>
 <div class="res" id="bkout" hidden aria-live="polite"></div></div></div>
@@ -375,9 +375,9 @@ footer a{justify-content:center}
 <h2>What Happens Next</h2>
 <div class="card" id="nxt"><ol class="nx">
 <li><span><b>Send your request.</b> We email your invoice straight away.</span></li>
-<li><span><b>We collect on Sunday.</b> Pickup is 3pm – 6pm from your door.</span></li>
+<li><span><b>We collect on Sunday.</b> Pickup is 3pm – 7pm from your door.</span></li>
 <li><span><b>We sharpen your knives.</b> Each blade is sharpened with care.</span></li>
-<li><span><b>Drop off on Monday.</b> We return them between 3pm and 7pm.</span></li>
+<li><span><b>Drop off on Monday.</b> We return them between 4:30pm and 7:30pm.</span></li>
 <li><span><b>Pay on the day.</b> Cash or card when your knives are returned.</span></li></ol></div>
 <div class="card" style="margin-top:18px"><h3>Before We Arrive</h3><ul class="nxl">
 <li>Wrap each blade individually with the edge covered</li>
@@ -402,7 +402,7 @@ footer a{justify-content:center}
 <button class="btn" type="submit" id="cugo">Send Message</button></form>
 <div class="res" id="cudone" hidden aria-live="polite"></div></div></div>
 <div><div class="card"><h3>Prefer to call or email?</h3><p>Call <a href="tel:07463744999"><b>07463 744999</b></a></p><p>Email <a href="mailto:info@gokablades.com"><b>info@gokablades.com</b></a></p></div>
-<div class="card" style="margin-top:18px"><h3>Pickup and drop off</h3><p><b class="pl">Pickup:</b> Sundays, 3pm – 6pm</p><p><b class="pl">Drop off:</b> Mondays, 3pm – 7pm</p><p><a href="#contact"><b>Book a pickup →</b></a></p></div></div>
+<div class="card" style="margin-top:18px"><h3>Pickup and drop off</h3><p><b class="pl">Pickup:</b> Sundays, 3pm – 7pm</p><p><b class="pl">Drop off:</b> Mondays, 4:30pm – 7:30pm</p><p><a href="#contact"><b>Book a pickup →</b></a></p></div></div>
 </div></section></div>
 <div class="page" id="pg-booking-confirmed" hidden>
 <div class="pagehead"><div class="wrap"><div class="eyebrow">Booking</div><h1>Request Received</h1></div></div>
@@ -601,7 +601,7 @@ var fin=function(){clearTimeout(tmo);btn.disabled=false;btn.textContent=btxt};
 fetch("/api/book",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined})
 .then(function(r){return r.json().then(function(j){return{ok:r.ok&&j&&j.ok===true,j:j}})})
 .then(function(x){fin();if(x.ok&&x.j.invoice){o.hidden=true;o.innerHTML="";
-$("bkdone").innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your invoice <b>'+esc(x.j.invoice)+'</b> (\u00a3'+esc(x.j.total)+') has been emailed to '+esc(g("e"))+'.<p style="margin:16px 0 0;padding:12px 14px;border-left:4px solid var(--gold);background:rgba(247,230,49,.12);border-radius:8px;font-weight:700;font-size:1.05rem">\u2709 We\u2019ll also email you when our driver is <span style="color:var(--gold)">10 minutes away</span> from your pickup.</p><p style="margin:12px 0 0">Check your spam folder if you can\u2019t see our emails.</p><p style="margin:16px 0 0;padding:14px 16px;border-left:5px solid var(--gold);background:var(--gold);color:#000;border-radius:8px;font-weight:700;font-size:1.05rem"><span style="display:block;font-size:1.2rem;font-weight:900;text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px">\u26a0 Not going to be home?</span>Please tell us as soon as you can on <a href="tel:07463744999" style="color:#000;text-decoration:underline">07463 744999</a> or <a href="mailto:info@gokablades.com" style="color:#000;text-decoration:underline">info@gokablades.com</a> if you can\u2019t be in for your pickup (Sunday, 3pm\u20136pm) or drop off (Monday, 3pm\u20137pm). We\u2019ll also email you a reminder at 9am on both days, with a link to cancel.</p>';
+$("bkdone").innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your invoice <b>'+esc(x.j.invoice)+'</b> (\u00a3'+esc(x.j.total)+') has been emailed to '+esc(g("e"))+'.<p style="margin:16px 0 0;padding:12px 14px;border-left:4px solid var(--gold);background:rgba(247,230,49,.12);border-radius:8px;font-weight:700;font-size:1.05rem">\u2709 We\u2019ll also email you when our driver is <span style="color:var(--gold)">10 minutes away</span> from your pickup.</p><p style="margin:12px 0 0">Check your spam folder if you can\u2019t see our emails.</p><p style="margin:16px 0 0;padding:14px 16px;border-left:5px solid var(--gold);background:var(--gold);color:#000;border-radius:8px;font-weight:700;font-size:1.05rem"><span style="display:block;font-size:1.2rem;font-weight:900;text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px">\u26a0 Not going to be home?</span>Please tell us as soon as you can on <a href="tel:07463744999" style="color:#000;text-decoration:underline">07463 744999</a> or <a href="mailto:info@gokablades.com" style="color:#000;text-decoration:underline">info@gokablades.com</a> if you can\u2019t be in for your pickup (Sunday, 3pm\u20137pm) or drop off (Monday, 4:30pm\u20137:30pm). We\u2019ll also email you a reminder at 9am on both days, with a link to cancel.</p>';
 $("bk").reset();["k","same"].forEach(function(i){$(i).dispatchEvent(new Event(i==="same"?"change":"input",{bubbles:true}))});location.hash="booking-confirmed"}else{showMail()}})
 .catch(function(){fin();showMail()});});
 </script>
