@@ -7,11 +7,12 @@ function api(method,body){return fetch("/api/driver",{method:method,headers:{"x-
 function tm(t){return new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"})}
 function render(id,list,kind){
  var el=$(id); if(!list.length){el.innerHTML='<div class="card note">No stops yet.</div>';return}
- var nd=list.filter(function(x){return x.doneAt&&!x.cancelledAt}).length;
+ var nd=list.filter(function(x){return x.doneAt||x.cancelledAt}).length;
  var first=-1;list.some(function(x,i){if(!x.doneAt&&!x.cancelledAt){first=i;return true}});
  var word=kind==="pickup"?"Picked up":"Dropped off", act=kind==="pickup"?"Mark picked up":"Mark dropped off";
  el.innerHTML=list.map(function(s,i){
   if(s.cancelledAt){
+   if(!showDone)return "";
    return '<div class="card cxl"><div class="nm"><span class="n">Job '+s.job+'</span>'+esc(s.name)+'</div><div class="ad">'+esc(s.address)+'</div><div class="mt"><b>CANCELLED</b> by customer at '+tm(s.cancelledAt)+' &middot; <a href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></div></div>'}
   if(s.doneAt){
    if(!showDone)return "";
@@ -24,7 +25,7 @@ function render(id,list,kind){
   '<button class="ok" data-c="done" data-k="'+kind+'" data-i="'+esc(s.id)+'">'+act+'</button></div>'}).join("");
  var left=list.filter(function(x){return !x.doneAt&&!x.cancelledAt}).length;
  if(!left)el.insertAdjacentHTML("afterbegin",'<div class="card note ok">&#10003; All done. Nothing left on this list.</div>');
- if(nd)el.insertAdjacentHTML("beforeend",'<button class="ghost" data-t="done">'+(showDone?"Hide completed":"Show completed ("+nd+")")+'</button>');
+ if(nd)el.insertAdjacentHTML("beforeend",'<button class="ghost" data-t="done">'+(showDone?"Hide completed and cancelled":"Show completed and cancelled ("+nd+")")+'</button>');
 }
 function links(id,ls){ $(id).innerHTML=ls.map(function(l,i){return '<a class="btn map" target="_blank" rel="noopener" href="'+esc(l)+'">Open route in Google Maps'+(ls.length>1?' (part '+(i+1)+')':'')+'</a>'}).join("")}
 function toNext(){
