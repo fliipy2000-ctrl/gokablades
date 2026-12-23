@@ -39,6 +39,7 @@ export function newNumber(now = new Date()) {
   return "GB-" + String(now.getUTCFullYear()).slice(2) + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + "-" + String(Math.floor(1000 + Math.random() * 9000));
 }
 
+// opts: { banner } plain-text warning shown at the top (owner copy only)
 // opts: { number } keep an existing invoice number, { updated } mark it as an updated invoice, { editUrl } private link to change the booking
 export function buildInvoice(d, now = new Date(), site = "", opts = {}) {
   const n = d.knives;
@@ -61,6 +62,7 @@ export function buildInvoice(d, now = new Date(), site = "", opts = {}) {
 <td align="right" style="color:#F7E631;font-size:26px;font-weight:bold;letter-spacing:2px">INVOICE${opts.updated ? '<br><span style="font-size:13px;letter-spacing:1px">UPDATED</span>' : ""}</td>
 </tr></table></td></tr>
 <tr><td style="padding:28px">
+${opts.banner ? `<p style="margin:0 0 16px;padding:12px 14px;background:#ffd6d6;border:2px solid #c00;border-radius:6px;font-size:14px;color:#600"><b>${esc(opts.banner)}</b></p>` : ""}
 <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin-bottom:18px"><tr>
 <td style="color:#1a1a1a"><b>Invoice no.</b> ${number}<br><b>Date</b> ${esc(date)}</td>
 <td align="right" style="color:#555">Goka Blades<br>07463 744999<br>info@gokablades.com</td></tr></table>
@@ -83,7 +85,7 @@ ${opts.editUrl ? `<p style="margin:18px 0 0;padding:14px;border:2px solid #1a1a1
 </table></td></tr></table></body></html>`;
 
   const text =
-    `${opts.updated ? "UPDATED INVOICE" : "INVOICE"} ${number}\nGoka Blades - Professional Knife Sharpening\n07463 744999 | info@gokablades.com\nDate: ${date}\n\n` +
+    `${opts.banner ? "*** " + opts.banner + " ***\n\n" : ""}${opts.updated ? "UPDATED INVOICE" : "INVOICE"} ${number}\nGoka Blades - Professional Knife Sharpening\n07463 744999 | info@gokablades.com\nDate: ${date}\n\n` +
     `Bill to: ${d.name}\n${d.email} | ${d.phone}\n\nPickup address: ${d.pickup}\nDelivery address: ${delivery}\nPickup day: ${d.pickupDay}\n\n` +
     `Knife sharpening: ${n} x £${rate} = £${total}${n >= 5 ? "\n(5+ knives rate of £10 each applied)" : ""}\nPickup and delivery: Free\nTOTAL DUE: £${total}\n\n` +
     `Payment: ${d.payment} - due on the day of drop-off.\n${d.notes ? "Notes: " + d.notes + "\n" : ""}\n` +
@@ -263,17 +265,34 @@ async function loadList(env) {
   return list.filter((x) => now - x.t < KEEP_MS);
 }
 
-async function recordAndMaybePlan(env, d, inv, token) {
-  if (!env.BOOKINGS) return;
-  const now = Date.now();
+// Returns false once `key` has been used `limit` times within `ttl` seconds. Never blocks if storage is unavailable.
+async function allow(env, key, limit, ttl) {
+  if (!env.BOOKINGS) return true;
+  try {
+    const n = Number(await env.BOOKINGS.get(key)) || 0;
+    if (n >= limit) return false;
+    await env.BOOKINGS.put(key, String(n + 1), { expirationTtl: ttl });
+  } catch {}
+  return true;
+}
+
+// Saves the booking for the driver pages. Throws if storage fails.
+async function storeBooking(env, d, number, total, token, rid) {
   const list = await loadList(env);
   list.push({
-    n: inv.number, name: d.name, email: d.email, pickup: d.pickup,
+    n: number, name: d.name, email: d.email, pickup: d.pickup,
     delivery: d.sameAddress ? d.pickup : d.delivery, same: d.sameAddress, notes: d.notes,
-    phone: d.phone, knives: d.knives, payment: d.payment, total: inv.total, t: now, ctoken: token,
+    phone: d.phone, knives: d.knives, payment: d.payment, total, t: Date.now(), ctoken: token, rid: rid || undefined,
   });
   await env.BOOKINGS.put(STORE_KEY, JSON.stringify(list), { expirationTtl: TTL });
-  if (list.length >= ROUTE_MIN) await planAndSend(env, d.pickupDay, list);
+  return list;
+}
+
+async function unstoreBooking(env, number) {
+  try {
+    const list = (await loadList(env)).filter((x) => x.n !== number);
+    await env.BOOKINGS.put(STORE_KEY, JSON.stringify(list), { expirationTtl: TTL });
+  } catch {}
 }
 
 const editLink = (env, number, token) =>
@@ -326,7 +345,11 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ ok: false, error: "bad_request" }, 400);
   }
-  if (body && body.website) return json({ ok: true }); // honeypot: silently drop bots
+  if (body && (body.website || body.hp)) return json({ ok: true }); // honeypot: silently drop bots
+
+  // Spam guard: a generous limit per visitor address (many customers can share one address on a mobile network)
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (!(await allow(env, `rl:ip:${ip}:${Math.floor(Date.now() / 3600000)}`, 20, 7200))) return json({ ok: false, error: "rate_limited" }, 429);
 
   const { d, err } = validate(body || {});
   if (err) return json({ ok: false, error: "invalid", field: err }, 400);
@@ -334,24 +357,62 @@ export async function onRequestPost({ request, env }) {
   const site = String(env.SITE_URL || "").replace(/\/+$/, "");
   const now = new Date();
   if (body.edit) return amendBooking(env, body.edit, d, now);
+
+  // The same request sent twice (slow connection, double tap, retry) must not create a second booking.
+  const rid = String(body.rid || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+  if (env.BOOKINGS) {
+    try {
+      const nowMs = Date.now();
+      const dup = (await loadList(env)).find((x) =>
+        (rid && x.rid === rid) ||
+        (!x.pickupCancelled && x.email === d.email && x.pickup === d.pickup && x.knives === d.knives && nowMs - x.t < 15 * 60000));
+      if (dup) return json({ ok: true, invoice: dup.n, total: dup.total, duplicate: true });
+    } catch {}
+  }
+  // Nobody can have more than a few bookings a day sent to one email address (stops invoice emails being aimed at someone else)
+  if (!(await allow(env, `rl:em:${d.email.toLowerCase()}:${Math.floor(Date.now() / 86400000)}`, 4, 172800))) return json({ ok: false, error: "rate_limited" }, 429);
+
   const token = crypto.randomUUID().replace(/-/g, "");
   const number = newNumber(now);
-  const inv = buildInvoice(d, now, site, { number, editUrl: editLink(env, number, token) });
-  const invOwner = buildInvoice(d, now, site, { number }); // the private edit link goes to the customer only
+  const total = priceOf(d.knives);
+
+  // 1. Save the booking first, so the driver pages and reminders know about it before anyone is told it worked.
+  let stored = false;
+  if (env.BOOKINGS) {
+    try { await storeBooking(env, d, number, total, token, rid); stored = true; } catch {}
+  }
+
+  // 2. Email the customer. If that fails, undo the save so a retry cannot create a duplicate.
   const owner = env.OWNER_EMAIL || "info@gokablades.com"; // where the business copy is delivered
   const replyTo = env.REPLY_TO_EMAIL || "info@gokablades.com"; // where customer replies go
-  const subject = `Your Goka Blades pickup request and invoice ${inv.number}`;
+  const inv = buildInvoice(d, now, site, { number, editUrl: stored ? editLink(env, number, token) : "" });
   try {
-    await send(env, { from: env.FROM_EMAIL, to: [d.email], reply_to: replyTo, subject, html: inv.html, text: inv.text });
-    await send(env, {
-      from: env.FROM_EMAIL, to: [owner], reply_to: d.email,
-      subject: `New pickup request ${inv.number} from ${d.name}`, html: invOwner.html, text: invOwner.text,
-    });
+    await send(env, { from: env.FROM_EMAIL, to: [d.email], reply_to: replyTo, subject: `Your Goka Blades pickup request and invoice ${number}`, html: inv.html, text: inv.text });
   } catch {
+    if (stored) await unstoreBooking(env, number);
     return json({ ok: false, error: "send_failed" }, 502);
   }
-  try { await recordAndMaybePlan(env, d, inv, token); } catch {} // route planning must never fail a booking
-  return json({ ok: true, invoice: inv.number, total: inv.total });
+
+  // 3. Email the business copy. Storage being down is flagged loudly, because the driver list will not have this booking.
+  const banner = env.BOOKINGS && !stored ? "ATTENTION: this booking could NOT be saved to the driver list. Please add it by hand." : "";
+  const invOwner = buildInvoice(d, now, site, { number, banner }); // the private edit link goes to the customer only
+  try {
+    await send(env, {
+      from: env.FROM_EMAIL, to: [owner], reply_to: d.email,
+      subject: `${banner ? "ATTENTION - NOT SAVED: " : ""}New pickup request ${number} from ${d.name}`, html: invOwner.html, text: invOwner.text,
+    });
+  } catch {
+    // The customer has their invoice. If the booking is saved the driver list has it, so this is not a failed booking.
+    if (!stored) return json({ ok: false, error: "send_failed" }, 502);
+  }
+
+  if (stored) {
+    try {
+      const list = await loadList(env);
+      if (list.length >= ROUTE_MIN) await planAndSend(env, d.pickupDay, list);
+    } catch {} // route planning must never fail a booking
+  }
+  return json({ ok: true, invoice: number, total });
 }
 
 export const onRequest = () => json({ ok: false, error: "method_not_allowed" }, 405);
