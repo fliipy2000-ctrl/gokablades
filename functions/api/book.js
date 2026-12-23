@@ -276,6 +276,22 @@ async function allow(env, key, limit, ttl) {
   return true;
 }
 
+// Cloudflare Turnstile "are you a person" check. Only enforced once TURNSTILE_SECRET is set (Pages > Variables and secrets).
+// If Cloudflare's check service itself cannot be reached, bookings are let through rather than blocked.
+async function isHuman(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return true;
+  if (!token) return false;
+  try {
+    const f = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(token).slice(0, 2100) });
+    if (ip && ip !== "unknown") f.set("remoteip", ip);
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: f });
+    const j = await r.json();
+    return j.success === true;
+  } catch {
+    return true;
+  }
+}
+
 // Saves the booking for the driver pages. Throws if storage fails.
 async function storeBooking(env, d, number, total, token, rid) {
   const list = await loadList(env);
@@ -369,6 +385,7 @@ export async function onRequestPost({ request, env }) {
       if (dup) return json({ ok: true, invoice: dup.n, total: dup.total, duplicate: true });
     } catch {}
   }
+  if (!(await isHuman(env, body.ts, ip))) return json({ ok: false, error: "captcha" }, 403);
   // Nobody can have more than a few bookings a day sent to one email address (stops invoice emails being aimed at someone else)
   if (!(await allow(env, `rl:em:${d.email.toLowerCase()}:${Math.floor(Date.now() / 86400000)}`, 4, 172800))) return json({ ok: false, error: "rate_limited" }, 429);
 
