@@ -442,6 +442,7 @@ footer a{justify-content:center}
 
 <h2>5. How your booking and invoice are sent</h2>
 <p>When you press <b>Send Pickup Request</b>, your booking details are sent securely to our email delivery service, which emails your invoice to the address you gave us and sends a copy to us at <a href="mailto:info@gokablades.com">info@gokablades.com</a>. Your booking details (name, email address, telephone number, pickup and delivery address, number of knives and payment method) are also kept in a private store with our hosting provider (Cloudflare) for up to 10 days so that we can plan our collection route and let you know by email and text message when our driver is about 10 minutes away. Your details are also held in the emails we and you receive, and in our email delivery service's sending records for a short period.</p>
+<p><b>Edit link.</b> Your invoice email contains a private link that lets you correct your booking and resubmit it. Anyone with the link can see and change that booking until the pickup is collected, so please do not share it.</p>
 <p><b>Proof photos.</b> When our driver collects or delivers your knives, they take a photo of the wrapped knives or package as proof of collection or delivery. The photo is emailed to the address you gave us, with a copy to <a href="mailto:info@gokablades.com">info@gokablades.com</a>. We do not keep the photo on our website or in our booking store; it is held only in those emails and in our email delivery service's sending records for a short period.</p>
 <p>If the automatic service is unavailable, the website instead opens an email in your own email app, addressed to us with you copied in, and the information only reaches us when you press Send in that email.</p>
 <p>Email is not always encrypted end to end. Please do not include sensitive information in the notes field.</p>
@@ -570,6 +571,22 @@ var NOAREA="Sorry, we can\u2019t pick up from that address yet. We currently col
 (function(){var k=$("k");function st(d){var n=parseInt(k.value,10)||0;n=Math.max(1,n+d);k.value=n;k.dispatchEvent(new Event("input",{bubbles:true}))}$("kup").onclick=function(){st(1)};$("kdn").onclick=function(){st(-1)};function h(){var x=k.offsetHeight;if(x)document.querySelector(".stp").style.setProperty("--kh",(x-2)+"px")}h();addEventListener("resize",h);addEventListener("hashchange",function(){setTimeout(h,50)})})();
 $("k").addEventListener("input",function(){var n=parseInt(this.value,10);if(!(n>0)){$("qtot").textContent="£0";$("qline").textContent="Enter the number of knives to see your estimate.";return}var r=n>=5?10:12;$("qtot").textContent="£"+(n*r);$("qline").textContent=n+" × £"+r+(n>=5?" (5+ knives rate applied)":"")+(n<5?" — add "+(5-n)+" more for £10 each":"")});
 $("same").addEventListener("change",function(){$("dwrap").hidden=this.checked;if(this.checked){$("d").value="";$("d").nextElementSibling.textContent="";$("d").removeAttribute("aria-invalid");$("dpc").value="";$("dpcerr").textContent="";$("dlist").hidden=true}});
+/* Edit-my-booking link from the invoice email: /?edit=<invoice>&t=<token>#contact */
+var EDIT=null,BTN0=document.querySelector('#bk button[type=submit]').textContent;
+(function(){var q=new URLSearchParams(location.search),i=q.get("edit"),t=q.get("t");if(!i||!t)return;
+var f=$("bk"),bar=document.createElement("div");bar.id="editbar";bar.className="res";bar.setAttribute("role","status");bar.style.cssText="margin:0 0 14px";bar.textContent="Loading your booking...";f.insertBefore(bar,f.firstChild);
+var e2=function(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var call=' Please call <a href="tel:07463744999">07463 744999</a> or email <a href="mailto:info@gokablades.com">info@gokablades.com</a> and we will fix it for you.';
+fetch("/api/amend?i="+encodeURIComponent(i)+"&t="+encodeURIComponent(t),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+ if(!j.ok){bar.innerHTML=j.error==="locked"?"<b>This booking can no longer be changed online</b> because the pickup has already been collected or cancelled."+call:"<b>This edit link is not valid.</b> It may be too old, or it was copied wrongly. You can still send a new request below."+(j.error==="invalid_link"?"":call);return}
+ EDIT={i:i,t:t};
+ $("n").value=j.name;$("e").value=j.email;$("p").value=j.phone;$("a").value=j.pickup;$("m").value=j.notes||"";
+ $("same").checked=!!j.sameAddress;$("same").dispatchEvent(new Event("change",{bubbles:true}));if(!j.sameAddress)$("d").value=j.delivery;
+ var pr=document.querySelector('input[name=pay][value="'+j.payment+'"]');if(pr)pr.checked=true;
+ $("k").value=j.knives;$("k").dispatchEvent(new Event("input",{bubbles:true}));
+ document.querySelector('#bk button[type=submit]').textContent="Update my booking";
+ bar.innerHTML="<b>Editing booking "+e2(j.invoice)+".</b> Correct anything that is wrong, then press <b>Update my booking</b>. We will email you an updated invoice."
+}).catch(function(){bar.innerHTML="<b>We could not load your booking.</b> Please check your connection and open the link from your email again."})})();
 $("bk").addEventListener("submit",function(e){e.preventDefault();var bad=false;
 var okEmail=function(v){return v.length<=254&&/^[A-Za-z0-9._%+'-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(v)&&v.indexOf("..")<0};
 var okPhone=function(v){if(!/^\+?[\d\s().-]+$/.test(v))return false;var d=v.replace(/[^\d+]/g,"");if(d.indexOf("+44")===0)d="0"+d.slice(3);else if(d.indexOf("0044")===0)d="0"+d.slice(4);d=d.replace(/^0(?=0)/,"");return /^0\d{9,10}$/.test(d)&&(d.indexOf("07")!==0||d.length===11)};
@@ -595,16 +612,20 @@ var showMail=function(){o.hidden=false;
 o.innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your pickup request has been prepared and your invoice <b>'+inv+'</b> (total £'+total+') is included in the email. Please press <b>Send</b> in your email app so it reaches us and '+esc(g("e"))+'.<p style="margin:12px 0 0"><a class="btn" id="invmail" href="'+href.replace(/&/g,"&amp;")+'">Email didn’t open? Tap here</a></p><p style="margin:10px 0 0;color:var(--mute);font-size:.85rem">Prefer to talk? Call 07463 744999.</p>';
 setTimeout(function(){try{$("invmail").click()}catch(x){}},150);
 o.scrollIntoView({block:"nearest"})};
-var payload={name:g("n"),email:g("e"),phone:g("p"),pickup:g("a"),sameAddress:$("same").checked,delivery:g("d"),knives:n,payment:pr.value,pickupDay:pd.value,notes:g("m"),website:($("bkhp")||{}).value||""};
+var editFail=function(j){o.hidden=false;o.innerHTML=j&&j.error==="locked"?"<b>This booking can no longer be changed online</b> because the pickup has already been collected or cancelled. Please call <a href=\"tel:07463744999\">07463 744999</a>.":j&&j.error==="invalid_link"?"<b>This edit link is no longer valid.</b> Please call <a href=\"tel:07463744999\">07463 744999</a> or email <a href=\"mailto:info@gokablades.com\">info@gokablades.com</a>.":"<b>Sorry, we couldn\u2019t update your booking.</b> Please try again, or call <a href=\"tel:07463744999\">07463 744999</a>.";o.scrollIntoView({block:"nearest"})};
+var payload={name:g("n"),email:g("e"),phone:g("p"),pickup:g("a"),sameAddress:$("same").checked,delivery:g("d"),knives:n,payment:pr.value,pickupDay:pd.value,notes:g("m"),website:($("bkhp")||{}).value||""};if(EDIT)payload.edit={i:EDIT.i,t:EDIT.t};
 btn.disabled=true;btn.textContent="Sending\u2026";
 var ctl=window.AbortController?new AbortController():null,tmo=setTimeout(function(){if(ctl)ctl.abort()},15000);
 var fin=function(){clearTimeout(tmo);btn.disabled=false;btn.textContent=btxt};
 fetch("/api/book",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined})
 .then(function(r){return r.json().then(function(j){return{ok:r.ok&&j&&j.ok===true,j:j}})})
 .then(function(x){fin();if(x.ok&&x.j.invoice){o.hidden=true;o.innerHTML="";
+if(x.j.amended){$("bkdone").innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your booking <b>'+esc(x.j.invoice)+'</b> has been updated (total \u00a3'+esc(x.j.total)+'). An updated invoice has been emailed to '+esc(g("e"))+'.<p style="margin:12px 0 0">Check your spam folder if you can\u2019t see it. Spotted another mistake? Use the \u201cEdit my booking\u201d button in the new email.</p><p style="margin:12px 0 0">Our driver will use your updated details.</p>';
+EDIT=null;var eb=$("editbar");if(eb)eb.remove();btn.textContent=BTN0;try{history.replaceState(null,"",location.pathname)}catch(z){}
+$("bk").reset();["k","same"].forEach(function(i){$(i).dispatchEvent(new Event(i==="same"?"change":"input",{bubbles:true}))});location.hash="booking-confirmed";return}
 $("bkdone").innerHTML='<b>Thank you, '+esc(g("n").split(" ")[0])+'.</b> Your invoice <b>'+esc(x.j.invoice)+'</b> (\u00a3'+esc(x.j.total)+') has been emailed to '+esc(g("e"))+'.<p style="margin:16px 0 0;padding:12px 14px;border-left:4px solid var(--gold);background:rgba(247,230,49,.12);border-radius:8px;font-weight:700;font-size:1.05rem">\u2709 We\u2019ll also email you when our driver is <span style="color:var(--gold)">10 minutes away</span> from your pickup.</p><p style="margin:12px 0 0">Check your spam folder if you can\u2019t see our emails.</p><p style="margin:16px 0 0;padding:14px 16px;border-left:5px solid var(--gold);background:var(--gold);color:#000;border-radius:8px;font-weight:700;font-size:1.05rem"><span style="display:block;font-size:1.2rem;font-weight:900;text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px">\u26a0 Not going to be home?</span>Please tell us as soon as you can on <a href="tel:07463744999" style="color:#000;text-decoration:underline">07463 744999</a> or <a href="mailto:info@gokablades.com" style="color:#000;text-decoration:underline">info@gokablades.com</a> if you can\u2019t be in for your pickup (Sunday, 3pm\u20137pm) or drop off (Monday, 4:30pm\u20137:30pm). We\u2019ll also email you a reminder at 9am on both days, with a link to cancel.</p>';
-$("bk").reset();["k","same"].forEach(function(i){$(i).dispatchEvent(new Event(i==="same"?"change":"input",{bubbles:true}))});location.hash="booking-confirmed"}else{showMail()}})
-.catch(function(){fin();showMail()});});
+$("bk").reset();["k","same"].forEach(function(i){$(i).dispatchEvent(new Event(i==="same"?"change":"input",{bubbles:true}))});location.hash="booking-confirmed"}else if(EDIT){editFail(x.j)}else{showMail()}})
+.catch(function(){fin();if(EDIT)editFail({});else showMail()});});
 </script>
 <script>
 (function(){

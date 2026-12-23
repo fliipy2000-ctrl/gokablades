@@ -33,14 +33,19 @@ const PICKUP_DAYS = ["Sunday 3pm - 7pm", "Sunday 3pm - 6pm"];
 const PICKUP_LABEL = "Sunday 3pm - 7pm";
 const PAYMENTS = ["Cash", "Card"];
 
-export function buildInvoice(d, now = new Date(), site = "") {
+const priceOf = (n) => n * (n >= 5 ? 10 : 12);
+export function newNumber(now = new Date()) {
+  const pad = (x) => String(x).padStart(2, "0");
+  return "GB-" + String(now.getUTCFullYear()).slice(2) + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + "-" + String(Math.floor(1000 + Math.random() * 9000));
+}
+
+// opts: { number } keep an existing invoice number, { updated } mark it as an updated invoice, { editUrl } private link to change the booking
+export function buildInvoice(d, now = new Date(), site = "", opts = {}) {
   const n = d.knives;
   const rate = n >= 5 ? 10 : 12;
   const total = n * rate;
   const pad = (x) => String(x).padStart(2, "0");
-  const number =
-    "GB-" + String(now.getUTCFullYear()).slice(2) + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + "-" +
-    String(Math.floor(1000 + Math.random() * 9000));
+  const number = opts.number || newNumber(now);
   const date = now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
   const delivery = d.sameAddress ? "Same as pickup address" : d.delivery;
 
@@ -53,7 +58,7 @@ export function buildInvoice(d, now = new Date(), site = "") {
 <tr><td style="background:#000000;padding:20px 28px;border-bottom:4px solid #F7E631">
 <table width="100%" cellpadding="0" cellspacing="0"><tr>
 <td>${site ? `<img src="${esc(site)}/logo.png" width="120" alt="Goka Blades" style="display:block;border:0">` : `<b style="color:#fff;font-size:22px">GOKA BLADES</b>`}</td>
-<td align="right" style="color:#F7E631;font-size:26px;font-weight:bold;letter-spacing:2px">INVOICE</td>
+<td align="right" style="color:#F7E631;font-size:26px;font-weight:bold;letter-spacing:2px">INVOICE${opts.updated ? '<br><span style="font-size:13px;letter-spacing:1px">UPDATED</span>' : ""}</td>
 </tr></table></td></tr>
 <tr><td style="padding:28px">
 <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;margin-bottom:18px"><tr>
@@ -71,16 +76,19 @@ ${row("Pickup address", d.pickup)}${row("Delivery address", delivery)}${row("Pic
 <p style="margin:14px 0 0;font-size:14px;color:#1a1a1a"><b>Payment:</b> ${esc(d.payment)}. Payment is due on the day of drop-off.</p>
 ${d.notes ? `<p style="margin:10px 0 0;font-size:14px;color:#1a1a1a"><b>Notes:</b> ${esc(d.notes).replace(/\n/g, "<br>")}</p>` : ""}
 <p style="margin:18px 0 0;padding:12px 14px;background:#F7E631;border-radius:6px;font-size:14px;color:#000"><b>NOT GOING TO BE HOME?</b> <b>Pickup:</b> Sunday, 3pm - 7pm. <b>Drop off:</b> Monday, 4:30pm - 7:30pm. If you will not be available for either, please let us know on 07463 744999 or by replying to this email. We will also email you a reminder at 9am on both days, with a link to cancel.</p>
+${opts.editUrl ? `<p style="margin:18px 0 0;padding:14px;border:2px solid #1a1a1a;border-radius:6px;font-size:14px;color:#1a1a1a"><b>MADE A MISTAKE?</b><br>Wrong address, phone number or number of knives? Click the button to correct your details and resubmit. We will email you an updated invoice.<br><a href="${esc(opts.editUrl)}" style="display:inline-block;margin-top:10px;background:#F7E631;color:#000;padding:10px 16px;text-decoration:none;font-weight:bold;border-radius:4px">Edit my booking</a><br><span style="color:#666;font-size:12px">You can change it until your pickup has been collected. This link is private to you: please do not share it.</span></p>` : ""}
 <p style="margin:22px 0 0;font-size:14px;color:#1a1a1a">Thank you for choosing Goka Blades. If anything here looks wrong, reply to this email or call 07463 744999.</p>
 </td></tr>
 <tr><td style="background:#111;padding:14px 28px;color:#bbb;font-size:12px">Goka Blades &middot; Professional Knife Sharpening &middot; Free Pickup &amp; Delivery<br>You received this because a pickup request was made with your email address on our website. See our Privacy Policy on our website for how we use your information.</td></tr>
 </table></td></tr></table></body></html>`;
 
   const text =
-    `INVOICE ${number}\nGoka Blades - Professional Knife Sharpening\n07463 744999 | info@gokablades.com\nDate: ${date}\n\n` +
+    `${opts.updated ? "UPDATED INVOICE" : "INVOICE"} ${number}\nGoka Blades - Professional Knife Sharpening\n07463 744999 | info@gokablades.com\nDate: ${date}\n\n` +
     `Bill to: ${d.name}\n${d.email} | ${d.phone}\n\nPickup address: ${d.pickup}\nDelivery address: ${delivery}\nPickup day: ${d.pickupDay}\n\n` +
     `Knife sharpening: ${n} x £${rate} = £${total}${n >= 5 ? "\n(5+ knives rate of £10 each applied)" : ""}\nPickup and delivery: Free\nTOTAL DUE: £${total}\n\n` +
-    `Payment: ${d.payment} - due on the day of drop-off.\n${d.notes ? "Notes: " + d.notes + "\n" : ""}\nThank you for choosing Goka Blades.`;
+    `Payment: ${d.payment} - due on the day of drop-off.\n${d.notes ? "Notes: " + d.notes + "\n" : ""}\n` +
+    (opts.editUrl ? `MADE A MISTAKE? Correct your details and resubmit (until your pickup has been collected). We will email you an updated invoice.\nEdit my booking: ${opts.editUrl}\nThis link is private to you: please do not share it.\n\n` : "") +
+    `Thank you for choosing Goka Blades.`;
 
   return { number, total, html, text };
 }
@@ -239,20 +247,65 @@ async function planAndSend(env, day, items) {
   await send(env, { from: env.FROM_EMAIL, to: [to], subject: `Collection route for ${day} (${items.length} pickups)`, html, text });
 }
 
-async function recordAndMaybePlan(env, d, inv) {
-  if (!env.BOOKINGS) return;
-  const key = "day:Sunday 3pm - 6pm"; // storage key only: must match DAY_KEY in driver.js and remind.js, so do not change it
-  const now = Date.now();
+const STORE_KEY = "day:Sunday 3pm - 6pm"; // storage key only: must match DAY_KEY in driver.js and remind.js, so do not change it
+const TTL = 10 * 24 * 3600;
+const sameTok = (a, b) => {
+  a = String(a || ""); b = String(b || "");
+  if (!a || a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+};
+async function loadList(env) {
   let list = [];
-  try { list = JSON.parse((await env.BOOKINGS.get(key)) || "[]"); } catch {}
-  list = list.filter((x) => now - x.t < KEEP_MS);
+  try { list = JSON.parse((await env.BOOKINGS.get(STORE_KEY)) || "[]"); } catch {}
+  const now = Date.now();
+  return list.filter((x) => now - x.t < KEEP_MS);
+}
+
+async function recordAndMaybePlan(env, d, inv, token) {
+  if (!env.BOOKINGS) return;
+  const now = Date.now();
+  const list = await loadList(env);
   list.push({
     n: inv.number, name: d.name, email: d.email, pickup: d.pickup,
-    delivery: d.sameAddress ? d.pickup : d.delivery,
-    phone: d.phone, knives: d.knives, payment: d.payment, total: inv.total, t: now,
+    delivery: d.sameAddress ? d.pickup : d.delivery, same: d.sameAddress, notes: d.notes,
+    phone: d.phone, knives: d.knives, payment: d.payment, total: inv.total, t: now, ctoken: token,
   });
-  await env.BOOKINGS.put(key, JSON.stringify(list), { expirationTtl: 10 * 24 * 3600 });
+  await env.BOOKINGS.put(STORE_KEY, JSON.stringify(list), { expirationTtl: TTL });
   if (list.length >= ROUTE_MIN) await planAndSend(env, d.pickupDay, list);
+}
+
+const editLink = (env, number, token) =>
+  env.BOOKINGS && token ? `${String(env.SITE_URL || "https://gokablades.com").replace(/\/+$/, "")}/?edit=${encodeURIComponent(number)}&t=${token}#contact` : "";
+
+// The customer used their private edit link: update the same booking (no duplicate), then send the updated invoice.
+async function amendBooking(env, q, d, now) {
+  if (!env.BOOKINGS) return json({ ok: false, error: "not_configured" }, 503);
+  const id = String((q && q.i) || "");
+  const list = await loadList(env);
+  const x = list.find((y) => y.n === id);
+  if (!x || !sameTok(x.ctoken, q.t)) return json({ ok: false, error: "invalid_link" }, 404);
+  if (x.pickupDone || x.pickupCancelled) return json({ ok: false, error: "locked" }, 409);
+  const total = priceOf(d.knives);
+  Object.assign(x, {
+    name: d.name, email: d.email, pickup: d.pickup, delivery: d.sameAddress ? d.pickup : d.delivery, same: d.sameAddress,
+    notes: d.notes, phone: d.phone, knives: d.knives, payment: d.payment, total, amendedAt: Date.now(),
+  });
+  await env.BOOKINGS.put(STORE_KEY, JSON.stringify(list), { expirationTtl: TTL });
+  const site = String(env.SITE_URL || "").replace(/\/+$/, "");
+  const inv = buildInvoice(d, now, site, { number: x.n, updated: true, editUrl: editLink(env, x.n, x.ctoken) });
+  const invOwner = buildInvoice(d, now, site, { number: x.n, updated: true }); // the private edit link goes to the customer only
+  const owner = env.OWNER_EMAIL || "info@gokablades.com";
+  const replyTo = env.REPLY_TO_EMAIL || "info@gokablades.com";
+  try {
+    await send(env, { from: env.FROM_EMAIL, to: [d.email], reply_to: replyTo, subject: `Your updated Goka Blades booking ${x.n}`, html: inv.html, text: inv.text });
+    await send(env, { from: env.FROM_EMAIL, to: [owner], reply_to: d.email, subject: `UPDATED pickup request ${x.n} from ${d.name}`, html: invOwner.html, text: invOwner.text });
+  } catch {
+    return json({ ok: false, error: "send_failed" }, 502);
+  }
+  try { if (list.length >= ROUTE_MIN) await planAndSend(env, d.pickupDay, list); } catch {}
+  return json({ ok: true, invoice: x.n, total, amended: true });
 }
 
 export async function send(env, payload) {
@@ -279,7 +332,12 @@ export async function onRequestPost({ request, env }) {
   if (err) return json({ ok: false, error: "invalid", field: err }, 400);
 
   const site = String(env.SITE_URL || "").replace(/\/+$/, "");
-  const inv = buildInvoice(d, new Date(), site);
+  const now = new Date();
+  if (body.edit) return amendBooking(env, body.edit, d, now);
+  const token = crypto.randomUUID().replace(/-/g, "");
+  const number = newNumber(now);
+  const inv = buildInvoice(d, now, site, { number, editUrl: editLink(env, number, token) });
+  const invOwner = buildInvoice(d, now, site, { number }); // the private edit link goes to the customer only
   const owner = env.OWNER_EMAIL || "info@gokablades.com"; // where the business copy is delivered
   const replyTo = env.REPLY_TO_EMAIL || "info@gokablades.com"; // where customer replies go
   const subject = `Your Goka Blades pickup request and invoice ${inv.number}`;
@@ -287,12 +345,12 @@ export async function onRequestPost({ request, env }) {
     await send(env, { from: env.FROM_EMAIL, to: [d.email], reply_to: replyTo, subject, html: inv.html, text: inv.text });
     await send(env, {
       from: env.FROM_EMAIL, to: [owner], reply_to: d.email,
-      subject: `New pickup request ${inv.number} from ${d.name}`, html: inv.html, text: inv.text,
+      subject: `New pickup request ${inv.number} from ${d.name}`, html: invOwner.html, text: invOwner.text,
     });
   } catch {
     return json({ ok: false, error: "send_failed" }, 502);
   }
-  try { await recordAndMaybePlan(env, d, inv); } catch {} // route planning must never fail a booking
+  try { await recordAndMaybePlan(env, d, inv, token); } catch {} // route planning must never fail a booking
   return json({ ok: true, invoice: inv.number, total: inv.total });
 }
 
