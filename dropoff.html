@@ -23,6 +23,7 @@ a{color:#F7E631}
 #auto{position:sticky;top:0;z-index:10;background:#141414;border:2px solid #F7E631;box-shadow:0 10px 18px rgba(0,0,0,.7);margin-top:0}
 #auto .arow{display:flex;gap:10px}#auto .arow button{margin-top:10px}#auto button[hidden]{display:none}
 @media(min-width:1100px){#lst>button[data-t="done"],#lnk,#rf{position:fixed;left:16px;width:200px;margin:0;z-index:5}#lst>button[data-t="done"]{top:130px}#lnk{top:200px}#lnk .btn{margin:0 0 8px;padding:12px 10px;font-size:.95rem}#rf{bottom:20px;margin-top:0!important}}
+@media(max-width:1099px){#app:not([hidden])::after{content:"";position:fixed;left:0;right:0;bottom:0;height:70px;background:#000;border-top:1px solid #2c2c2c;z-index:4}main{padding-bottom:90px}#lst>button[data-t="done"],#lnk,#rf{position:fixed;bottom:9px;height:52px;width:calc(33.33% - 11px);margin:0!important;z-index:6}#lst>button[data-t="done"]{left:8px;padding:6px;font-size:.78rem;line-height:1.15}#lnk{left:calc(33.33% + 1px);display:flex;gap:6px}#lnk .btn{flex:1;min-width:0;margin:0;padding:6px;font-size:.78rem;line-height:1.15;display:flex;align-items:center;justify-content:center;height:52px}#rf{left:calc(66.66% - 3px);padding:6px;font-size:.85rem}}
 </style></head><body>
 <body data-mode="dropoff">
 <header><img src="/logo.png" alt="Goka Blades"><b>Driver</b></header>
