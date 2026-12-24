@@ -6,7 +6,7 @@
 //   OWNER_EMAIL     - where the business copy goes (defaults to info@gokablades.com)
 //   REPLY_TO_EMAIL  - optional; reply-to on the customer invoice (defaults to info@gokablades.com)
 //   SITE_URL        - public address of the site, e.g. https://gokablades.com (used for the logo)
-// Route planning (optional): when 3 or more requests are waiting for the same pickup day, the shortest
+// Route planning (switched off: the route email is no longer sent; planAndSend is kept but unused). Was: when 3 or more requests are waiting for the same pickup day, the shortest
 // collection route is emailed as a Google Maps link.
 //   BOOKINGS        - KV namespace binding (Pages > Settings > Bindings) that remembers the week's requests
 //   ROUTE_EMAIL     - who gets the route (defaults to fliipy2000@gmail.com)
@@ -324,7 +324,6 @@ async function amendBooking(env, q, d, now) {
   } catch {
     return json({ ok: false, error: "send_failed" }, 502);
   }
-  try { if (list.length >= ROUTE_MIN) await planAndSend(env, d.pickupDay, list); } catch {}
   return json({ ok: true, invoice: x.n, total, amended: true });
 }
 
@@ -407,12 +406,6 @@ export async function onRequestPost({ request, env }) {
     if (!stored) return json({ ok: false, error: "send_failed" }, 502);
   }
 
-  if (stored) {
-    try {
-      const list = await loadList(env);
-      if (list.length >= ROUTE_MIN) await planAndSend(env, d.pickupDay, list);
-    } catch {} // route planning must never fail a booking
-  }
   return json({ ok: true, invoice: number, total });
 }
 
