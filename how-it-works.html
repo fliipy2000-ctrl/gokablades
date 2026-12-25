@@ -242,6 +242,12 @@ footer a{justify-content:center}
 <div class="card"><div class="vimg"><img src="https://images.pexels.com/photos/6168999/pexels-photo-6168999.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=700&h=360" alt="A delivery person handing a package to a woman at her front door" width="700" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="vb"><h3>Convenience</h3><p>We come to you. <a href="/contact">Book online</a>, hand over your knives, and get them back razor-ready.</p></div></div>
 <div class="card"><div class="vimg"><img src="https://images.unsplash.com/photo-1778050035291-b5c7cd519a13?auto=format&fit=crop&w=700&h=360&q=75" alt="Two carving knives laid out beside their black presentation box" width="700" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="vb"><h3>Care</h3><p>Your knives are packed and handled safely from your doorstep to ours and back again.</p></div></div>
 </div></div></section>
+<section class="band" id="reviews" aria-labelledby="revh"><div class="wrap">
+<h2 id="revh">Customer Reviews</h2>
+<div id="revsum" style="color:var(--mute)"></div>
+<div class="grid" id="revlist" style="margin-top:18px"></div>
+<p style="margin-top:20px"><a class="btn" id="revbtn" href="mailto:info@gokablades.com?subject=My%20Goka%20Blades%20review">Share Your Experience</a></p>
+</div></section>
 </div>
 
 <!-- HOW IT WORKS -->
@@ -607,6 +613,20 @@ addEventListener("popstate",function(){dispatchEvent(new Event("hashchange"))});
 addEventListener("hashchange",route);route();
 $("burger").onclick=function(){var o=$("menu").classList.toggle("open");this.setAttribute("aria-expanded",o)};
 
+/*REVIEWS-START*/
+/* Add REAL customer reviews here, newest first, e.g.
+   {n:"Sarah P.",t:"My knives have never been sharper.",s:5,d:"January 2027",src:"Google"}
+   Only add reviews customers have actually given. Put your Google "leave a review" link in REVIEW_URL once your Google profile is verified. */
+var REVIEWS=[];var REVIEW_URL="";
+(function(){var l=document.getElementById("revlist");if(!l)return;
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function st(n){var o="";for(var i=1;i<=5;i++)o+=i<=n?"\u2605":"\u2606";return o}
+if(REVIEW_URL){var b=document.getElementById("revbtn");b.href=REVIEW_URL;b.target="_blank";b.rel="noopener";b.textContent="Leave a Review"}
+if(!REVIEWS.length){document.getElementById("revsum").textContent="We\u2019re a new local service, and we\u2019d love to hear how we did. Your review helps neighbours decide.";l.innerHTML='<div class="card" style="grid-column:1/-1"><p style="margin:0">Had your knives sharpened by us? Tell us what you thought. Every review is read, and it helps other people near you find a knife sharpening service they can trust.</p></div>';return}
+var t=0;REVIEWS.forEach(function(r){t+=r.s});
+document.getElementById("revsum").innerHTML='<b style="color:var(--gold);font-size:1.2rem">'+(t/REVIEWS.length).toFixed(1)+' '+st(Math.round(t/REVIEWS.length))+'</b> from '+REVIEWS.length+(REVIEWS.length===1?" review":" reviews");
+l.innerHTML=REVIEWS.map(function(r){return'<figure class="card" style="margin:0"><div style="color:var(--gold)" aria-label="'+r.s+' out of 5 stars">'+st(r.s)+'</div><blockquote style="margin:10px 0">'+esc(r.t)+'</blockquote><figcaption style="color:var(--mute);font-size:.9rem">'+esc(r.n)+(r.d?", "+esc(r.d):"")+(r.src?" \u00b7 "+esc(r.src):"")+'</figcaption></figure>'}).join("")})();
+/*REVIEWS-END*/
 var vd=document.querySelector(".vid video"),vb=$("vbtn");
 function vsrc(){if(!vd.getAttribute("src")){vd.src=matchMedia("(max-width:760px)").matches?"gokablades-sm.mp4":"gokablades.mp4"}}if(cur()==="home")vsrc();
 if(matchMedia("(prefers-reduced-motion:reduce)").matches){vd.removeAttribute("autoplay");vd.pause();vb.textContent="▶";vb.setAttribute("aria-label","Play video")}
