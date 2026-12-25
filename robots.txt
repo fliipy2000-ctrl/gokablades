@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /driver
+Disallow: /dropoff
+Disallow: /cancel
+Disallow: /api/
+
+Sitemap: https://gokablades.com/sitemap.xml
