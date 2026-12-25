@@ -220,7 +220,7 @@ footer a{justify-content:center}
 <main>
 <!-- HOME -->
 <div class="page" id="pg-home">
-<div class="vid"><video autoplay muted loop playsinline preload="auto" poster="poster.jpg" aria-label="Goka Blades knife sharpening video"><source src="gokablades.mp4" type="video/mp4"></video><button type="button" id="vbtn" aria-label="Pause video">❚❚</button></div>
+<div class="vid"><video autoplay muted loop playsinline preload="metadata" poster="poster.jpg" aria-label="Goka Blades knife sharpening video"></video><button type="button" id="vbtn" aria-label="Pause video">❚❚</button></div>
 <section class="hero"><div class="wrap">
 <div class="eyebrow">Professional Knife Sharpening Services</div>
 <h1>Precision Knife Sharpening Delivered to Your Door</h1>
@@ -326,8 +326,12 @@ footer a{justify-content:center}
 <section class="band" hidden><div class="wrap two">
 <div><h2>Postcode Checker</h2><div class="card"><form id="pcform" novalidate><label for="pc">Your postcode</label><input id="pc" autocomplete="postal-code" placeholder="Enter your postcode"><div class="err" id="pcerr"></div><p></p><button class="btn" type="submit">Check Postcode</button></form><div class="res" id="pcout" hidden aria-live="polite"></div></div></div>
 <div><h2>Covered Zones &amp; Collection Days</h2><p><span class="tbc">Sample zones and days — update before launch</span></p><div id="zones" class="grid" style="grid-template-columns:1fr"></div></div></div></section>
+<section class="band alt"><div class="wrap"><h2>Knife sharpening near you</h2><p style="color:var(--mute)">Free pickup and delivery in all of these places and the villages in between:</p><p class="arealinks" style="display:flex;flex-wrap:wrap;gap:10px 18px;line-height:1.9"><a href="/knife-sharpening-peterborough">Peterborough</a><a href="/knife-sharpening-werrington">Werrington</a><a href="/knife-sharpening-bretton">Bretton</a><a href="/knife-sharpening-orton">Orton</a><a href="/knife-sharpening-stanground">Stanground</a><a href="/knife-sharpening-eye">Eye</a><a href="/knife-sharpening-glinton">Glinton</a><a href="/knife-sharpening-helpston">Helpston</a><a href="/knife-sharpening-castor">Castor</a><a href="/knife-sharpening-market-deeping">Market Deeping</a><a href="/knife-sharpening-deeping-st-james">Deeping St James</a><a href="/knife-sharpening-crowland">Crowland</a><a href="/knife-sharpening-thorney">Thorney</a><a href="/knife-sharpening-whittlesey">Whittlesey</a><a href="/knife-sharpening-yaxley">Yaxley</a><a href="/knife-sharpening-stilton">Stilton</a></p></div></section>
 <section class="band alt"><div class="wrap two">
 <div><h2>Outside Our Main Area?</h2><p>Get in touch and we’ll let you know what we can do.</p><p><a href="tel:07463744999"><b>07463 744999</b></a><br><a href="mailto:info@gokablades.com"><b>info@gokablades.com</b></a></p></div></div></section></div>
+
+<!-- AREA PAGES (filled by script and by tools/gen-pages.py) -->
+<div class="page" id="pg-area" hidden></div>
 
 <!-- MAINTENANCE -->
 <div class="page" id="pg-maintenance-guide" hidden>
@@ -548,33 +552,65 @@ var PRICES={standard:6,specialty:9,japanese:10,repair:12};
 var BUNDLE={min:10,pct:10};
 var BUNDLE_NOTE="Commercial chef bundle: "+BUNDLE.pct+"% off when you book "+BUNDLE.min+" or more knives.";
 var ZONES=[];
-var PAGES=["home","how-it-works","what-we-sharpen","not-offered","prices","pickup-areas","maintenance-guide","contact","contact-us","booking-confirmed","privacy"];
-var TITLES={home:"Home","how-it-works":"How It Works","what-we-sharpen":"What We Sharpen","not-offered":"What We Don’t Sharpen",prices:"Prices","pickup-areas":"Pickup Areas","maintenance-guide":"Maintenance Guide",contact:"Contact & Book Pickup","contact-us":"Contact Us","booking-confirmed":"Request Received",privacy:"Privacy Policy"};
+var PAGES=["home","how-it-works","what-we-sharpen","not-offered","prices","pickup-areas","maintenance-guide","contact","contact-us","booking-confirmed","privacy","area"];
+var TITLES={home:"Home","how-it-works":"How It Works","what-we-sharpen":"What We Sharpen","not-offered":"What We Don’t Sharpen",prices:"Prices","pickup-areas":"Pickup Areas","maintenance-guide":"Maintenance Guide",contact:"Contact & Book Pickup","contact-us":"Contact Us","booking-confirmed":"Request Received",privacy:"Privacy Policy",area:"Areas"};
 var $=function(i){return document.getElementById(i)};
+/*AREAS-START*/
+var AREAS=[["peterborough","Peterborough",52.585,-0.24,"PE1 to PE4","Peterborough is a cathedral city on the River Nene, and it is where Goka Blades is based."],
+["werrington","Werrington",52.617,-0.270,"PE4","Werrington is a residential district on the northern side of Peterborough."],
+["bretton","Bretton",52.598,-0.292,"PE3","Bretton is a large residential district on the western side of Peterborough."],
+["orton","Orton",52.553,-0.283,"PE2","Orton, which includes Orton Longueville and Orton Waterville, sits on the south-western side of Peterborough."],
+["stanground","Stanground",52.556,-0.214,"PE2","Stanground is a district on the southern side of Peterborough, close to the River Nene."],
+["eye","Eye",52.6125,-0.1856,"PE6","Eye is a village just to the north-east of Peterborough."],
+["glinton","Glinton",52.636,-0.287,"PE6","Glinton is a village to the north-west of Peterborough."],
+["helpston","Helpston",52.6288,-0.3402,"PE6","Helpston is a village best known as the home of the poet John Clare."],
+["castor","Castor",52.568,-0.388,"PE5","Castor is a village to the west of Peterborough with a long Roman history."],
+["market-deeping","Market Deeping",52.678,-0.321,"PE6","Market Deeping is a Lincolnshire market town on the River Welland, north of Peterborough."],
+["deeping-st-james","Deeping St James",52.6715,-0.2985,"PE6","Deeping St James is a large village on the River Welland, right next to Market Deeping."],
+["crowland","Crowland",52.676,-0.164,"PE6","Crowland is a fenland town known for Crowland Abbey and its unusual three-way Trinity Bridge."],
+["thorney","Thorney",52.62,-0.10,"PE6","Thorney is a fenland village to the east of Peterborough, known for Thorney Abbey."],
+["whittlesey","Whittlesey",52.559,-0.126,"PE7","Whittlesey is a market town to the east of Peterborough, home to the annual Straw Bear Festival."],
+["yaxley","Yaxley",52.516,-0.263,"PE7","Yaxley is a large village just to the south of Peterborough."],
+["stilton","Stilton",52.4915,-0.2773,"PE7","Stilton is the village that gave its name to Stilton cheese."]];
+var AREAI={};AREAS.forEach(function(a){AREAI[a[0]]=a});
+function adist(a,b){var R=3958.8,r=Math.PI/180,x=Math.sin((b[2]-a[2])*r/2),y=Math.sin((b[3]-a[3])*r/2);return 2*R*Math.asin(Math.sqrt(x*x+Math.cos(a[2]*r)*Math.cos(b[2]*r)*y*y))}
+function adir(a){var r=Math.PI/180,C=AREAI.peterborough,dl=(a[3]-C[3])*r,y=Math.sin(dl)*Math.cos(a[2]*r),x=Math.cos(C[2]*r)*Math.sin(a[2]*r)-Math.sin(C[2]*r)*Math.cos(a[2]*r)*Math.cos(dl),t=Math.atan2(y,x)/r;return["north","north-east","east","south-east","south","south-west","west","north-west"][Math.round(((t+360)%360)/45)%8]}
+function areaSEO(s){var n=AREAI[s][1];return{title:"Knife Sharpening in "+n+" | Free Pickup & Delivery | Goka Blades",desc:"Professional kitchen knife sharpening for "+n+" and nearby. Free pickup and delivery, \u00a312 per knife or \u00a310 each for 5 or more. Book online with Goka Blades."}}
+function areaHTML(s){var a=AREAI[s],n=a[1],isP=s==="peterborough";
+var near=AREAS.filter(function(x){return x[0]!==s}).map(function(x){return[x,adist(a,x)]}).sort(function(p,q){return p[1]-q[1]}).slice(0,3).map(function(p){return'<a href="/knife-sharpening-'+p[0][0]+'">'+p[0][1]+'</a>'});
+var d=Math.max(1,Math.round(adist(a,AREAI.peterborough)));
+var where=isP?'We cover every Peterborough postcode, '+a[4]+', with free pickup and delivery.':n+' is about '+d+(d===1?' mile ':' miles ')+adir(a)+' of our Peterborough base (postcode area '+a[4]+'), well inside our 10-mile service area, so pickup and delivery are free.';
+return'<div class="pagehead"><div class="wrap"><div class="eyebrow">Knife Sharpening in '+n+'</div><h1>Knife Sharpening in '+n+'</h1><p>Free pickup and delivery. \u00a312 per knife, or \u00a310 each when you book 5 or more.</p></div></div>'
++'<section class="band"><div class="wrap two"><div><h2>Professional knife sharpening for '+n+'</h2><p>'+a[5]+' We collect your kitchen knives from your door, sharpen them by hand to a razor edge, and bring them back to you, so you never have to travel anywhere.</p><p>'+where+'</p><p>Near '+n+', we also cover '+near[0]+', '+near[1]+' and '+near[2]+'. You can see every place we collect from on our <a href="/pickup-areas">pickup areas map</a>.</p><p><a class="btn" href="/contact">Book Your Knife Pickup</a></p></div>'
++'<div><h2>How it works in '+n+'</h2><div class="card dark"><ul class="t"><li>Book online and tell us how many knives you have</li><li>We collect them from your door on Sunday between 3pm and 7pm</li><li>We bring them back sharp on Monday between 4:30pm and 7:30pm</li><li>\u00a312 per knife, or \u00a310 each for 5 or more</li></ul></div><p style="color:var(--mute)">Wrap your knives safely before collection, using our <a href="/maintenance-guide">care guide</a>. We don&rsquo;t sharpen serrated or bread knives, scissors, axes, saws, garden blades, ceramic knives or razors, see <a href="/not-offered">what we don&rsquo;t sharpen</a>.</p></div></div></section>'}
+/*AREAS-END*/
 var SEOT={home:"Goka Blades | Professional Knife Sharpening \u2014 Free Pickup & Delivery","how-it-works":"How Our Knife Sharpening Works | Free Pickup & Delivery | Goka Blades","what-we-sharpen":"Knives We Sharpen | Kitchen, Chef & Japanese Knives | Goka Blades","not-offered":"What We Don\u2019t Sharpen | Goka Blades",prices:"Knife Sharpening Prices Peterborough \u2014 \u00a312 per Knife | Goka Blades","pickup-areas":"Pickup Areas | Knife Sharpening in Peterborough & Nearby Villages | Goka Blades","maintenance-guide":"Knife Care Guide | How to Keep Your Knives Sharp | Goka Blades",contact:"Book a Knife Sharpening Pickup | Goka Blades","contact-us":"Contact Goka Blades | Knife Sharpening in Peterborough","booking-confirmed":"Request Received | Goka Blades",privacy:"Privacy Policy | Goka Blades"};
 var SEOD={home:"Professional kitchen knife sharpening in Peterborough and nearby villages. Free pickup and delivery. \u00a312 per knife, or \u00a310 each for 5 or more. Book online.","how-it-works":"How Goka Blades works: book online, we collect your knives on Sunday, sharpen them by hand and bring them back on Monday. Free pickup and delivery.","what-we-sharpen":"We sharpen everyday kitchen knives, chef\u2019s knives, cleavers, fillet knives and Japanese or high-carbon steel knives. See what we can sharpen for you.","not-offered":"Blades we do not sharpen: serrated or bread knives, scissors, axes, saws, garden blades, ceramic knives, razors and weapons.",prices:"Knife sharpening prices: \u00a312 per knife, or \u00a310 each when you book 5 or more. Free pickup and delivery in Peterborough and nearby villages.","pickup-areas":"We collect and deliver within 10 miles of Peterborough, including Eye, Castor, Yaxley, Glinton, Thorney, Crowland, Helpston, Whittlesey and Market Deeping.","maintenance-guide":"Simple knife care tips: how to wrap, wash, store, hone and chop so your sharpened knives stay sharp for longer.",contact:"Book your knife sharpening pickup online. Free collection on Sunday afternoon and delivery on Monday evening in Peterborough and nearby villages.","contact-us":"Get in touch with Goka Blades, a knife sharpening service in Peterborough. Send us a message or email info@gokablades.com.","booking-confirmed":"Your knife sharpening booking request has been received.",privacy:"How Goka Blades collects, uses and protects your personal information."};
 var BASE="https://gokablades.com";
-function cur(){var h=location.hash.slice(1);if(PAGES.indexOf(h)>=0)return h;var p=location.pathname.replace(/^\/+|\/+$/g,"").replace(/\.html$/,"");return PAGES.indexOf(p)>=0&&p!=="booking-confirmed"?p:"home"}
-function go(p,rep){var u=(p==="home"?"/":"/"+p)+(p==="contact"?location.search:"");try{history[rep?"replaceState":"pushState"](null,"",u)}catch(z){location.href=u;return}dispatchEvent(new Event("hashchange"))}
+function cur(){var h=location.hash.slice(1);if(PAGES.indexOf(h)>=0&&h!=="area")return h;var p=location.pathname.replace(/^\/+|\/+$/g,"").replace(/\.html$/,""),m=p.match(/^knife-sharpening-(.+)$/);if(m&&AREAI[m[1]]){AREA=m[1];return"area"}return PAGES.indexOf(p)>=0&&p!=="booking-confirmed"&&p!=="area"?p:"home"}
+var AREA="peterborough";
+function go(p,rep,url){var u=url||((p==="home"?"/":"/"+p)+(p==="contact"?location.search:""));try{history[rep?"replaceState":"pushState"](null,"",u)}catch(z){location.href=u;return}dispatchEvent(new Event("hashchange"))}
 function meta(sel,v){var e=document.querySelector(sel);if(e)e.setAttribute(sel.indexOf("link")===0?"href":"content",v)}
 function route(){var h=cur();if(h==="booking-confirmed"&&!$("bkdone").innerHTML){h="contact";try{history.replaceState(null,"","/contact")}catch(z){}}
 else if(location.hash&&h!=="booking-confirmed"){try{history.replaceState(null,"",(h==="home"?"/":"/"+h)+(h==="contact"?location.search:""))}catch(z){}}
+if(h==="area"){$("pg-area").innerHTML=areaHTML(AREA)}
 PAGES.forEach(function(p){$("pg-"+p).hidden=p!==h});
-document.querySelectorAll("nav a[data-p]").forEach(function(a){a.classList.toggle("on",a.dataset.p===h)});
+document.querySelectorAll("nav a[data-p]").forEach(function(a){a.classList.toggle("on",a.dataset.p===(h==="area"?"pickup-areas":h))});
 $("menu").classList.remove("open");$("burger").setAttribute("aria-expanded","false");
-var cu=BASE+(h==="home"||h==="booking-confirmed"?"/":"/"+h);
-document.title=SEOT[h]||TITLES[h]+" | Goka Blades";meta('meta[name="description"]',SEOD[h]||SEOD.home);meta('link[rel="canonical"]',h==="booking-confirmed"?BASE+"/":cu);
-meta('meta[property="og:url"]',cu);meta('meta[property="og:title"]',SEOT[h]||document.title);meta('meta[property="og:description"]',SEOD[h]||SEOD.home);meta('meta[name="robots"]',h==="booking-confirmed"?"noindex, nofollow":"index, follow, max-image-preview:large");
+var cu=BASE+(h==="home"||h==="booking-confirmed"?"/":h==="area"?"/knife-sharpening-"+AREA:"/"+h),ST=h==="area"?areaSEO(AREA).title:(SEOT[h]||TITLES[h]+" | Goka Blades"),SD=h==="area"?areaSEO(AREA).desc:(SEOD[h]||SEOD.home);
+document.title=ST;meta('meta[name="description"]',SD);meta('link[rel="canonical"]',h==="booking-confirmed"?BASE+"/":cu);
+meta('meta[property="og:url"]',cu);meta('meta[property="og:title"]',ST);meta('meta[property="og:description"]',SD);meta('meta[name="robots"]',h==="booking-confirmed"?"noindex, nofollow":"index, follow, max-image-preview:large");
 window.scrollTo(0,0)}
-document.addEventListener("click",function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target||a.hasAttribute("download")||a.getAttribute("href").charAt(0)==="#")return;var u;try{u=new URL(a.href,location.href)}catch(z){return}if(u.origin!==location.origin)return;var p=u.pathname.replace(/^\/+|\/+$/g,"").replace(/\.html$/,"");if(p==="")p="home";if(PAGES.indexOf(p)<0||p==="booking-confirmed")return;e.preventDefault();go(p)});
+document.addEventListener("click",function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target||a.hasAttribute("download")||a.getAttribute("href").charAt(0)==="#")return;var u;try{u=new URL(a.href,location.href)}catch(z){return}if(u.origin!==location.origin)return;var p=u.pathname.replace(/^\/+|\/+$/g,"").replace(/\.html$/,"");if(p==="")p="home";var am=p.match(/^knife-sharpening-(.+)$/);if(am&&AREAI[am[1]]){e.preventDefault();go("area",false,"/"+p);return}if(PAGES.indexOf(p)<0||p==="booking-confirmed"||p==="area")return;e.preventDefault();go(p)});
 addEventListener("popstate",function(){dispatchEvent(new Event("hashchange"))});
 addEventListener("hashchange",route);route();
 $("burger").onclick=function(){var o=$("menu").classList.toggle("open");this.setAttribute("aria-expanded",o)};
 
 var vd=document.querySelector(".vid video"),vb=$("vbtn");
+function vsrc(){if(!vd.getAttribute("src")){vd.src=matchMedia("(max-width:760px)").matches?"gokablades-sm.mp4":"gokablades.mp4"}}if(cur()==="home")vsrc();
 if(matchMedia("(prefers-reduced-motion:reduce)").matches){vd.removeAttribute("autoplay");vd.pause();vb.textContent="▶";vb.setAttribute("aria-label","Play video")}
-vb.onclick=function(){if(vd.paused){vd.play();vb.textContent="❚❚";vb.setAttribute("aria-label","Pause video")}else{vd.pause();vb.textContent="▶";vb.setAttribute("aria-label","Play video")}};
-addEventListener("hashchange",function(){if(cur()==="home"){vd.play&&vd.play().catch(function(){})}else vd.pause()});
+vb.onclick=function(){vsrc();if(vd.paused){vd.play();vb.textContent="❚❚";vb.setAttribute("aria-label","Pause video")}else{vd.pause();vb.textContent="▶";vb.setAttribute("aria-label","Play video")}};
+addEventListener("hashchange",function(){if(cur()==="home"){vsrc();vd.play&&vd.play().catch(function(){})}else vd.pause()});
 document.querySelectorAll(".gal").forEach(function(b){var d=$(b.dataset.dlg);if(!d||!d.showModal)return;b.onclick=function(){d.showModal()};d.addEventListener("click",function(e){var r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})});
 addEventListener("hashchange",function(){document.querySelectorAll("dialog[open]").forEach(function(d){d.close()})});
 /* Prices */
