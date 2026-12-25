@@ -738,15 +738,15 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(e){vis=e[
 })();
 </script>
 <style>
-#ckb{position:fixed;left:16px;right:16px;bottom:16px;z-index:99999;max-width:760px;margin:0 auto;background:#141414;color:#f2f2f2;border:2px solid #F7E631;border-radius:14px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.6);font-size:15px;line-height:1.5}
+#ckb{position:fixed;left:16px;bottom:16px;z-index:99999;width:calc(100% - 32px);max-width:430px;background:#141414;color:#e8e8e8;border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:14px;line-height:1.45}
 #ckb[hidden]{display:none}
-#ckb p{margin:0 0 14px}#ckb a{color:#F7E631;text-decoration:underline}
-#ckb .ckr{display:flex;gap:12px;flex-wrap:wrap}
-#ckb button{flex:1 1 140px;min-height:46px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;border:2px solid #F7E631}
-#ckb #ckok{background:#F7E631;color:#000}#ckb #ckno{background:transparent;color:#F7E631}
+#ckb p{margin:0 0 12px}#ckb a{color:#F7E631;text-decoration:underline}
+#ckb .ckr{display:flex;gap:10px}
+#ckb button{flex:1 1 0;min-height:40px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;background:transparent;color:#F7E631;border:2px solid #F7E631}
+#ckb button:hover{background:#F7E631;color:#000}
 #ckb button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
-<div id="ckb" role="dialog" aria-label="Cookie choices" hidden><p>We’d like to use Google Analytics cookies to count visits and see which pages are useful. They are switched off unless you accept, and you can change your mind at any time. See our <a href="#privacy">Privacy Policy</a>.</p><div class="ckr"><button type="button" id="ckok">Accept</button><button type="button" id="ckno">Decline</button></div></div>
+<div id="ckb" role="dialog" aria-label="Cookie choices" hidden><p>Can we use a few cookies to see which pages are useful, so we can improve the site? Nothing is set unless you say yes. <a href="#privacy">Details</a></p><div class="ckr"><button type="button" id="ckok">Accept</button><button type="button" id="ckno">Decline</button></div></div>
 <script>
 (function(){var ID="G-1J87GCDMNY",KEY="gb_consent",b=document.getElementById("ckb"),loaded=false;
 function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
